@@ -13,6 +13,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://npmcdn.com/flatpickr/dist/l10n/id.js"></script>
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    <script src="https://unpkg.com/@dotlottie/player-component@latest/dist/dotlottie-player.mjs" type="module"></script>
 
     <style>
         :root {
@@ -353,7 +355,7 @@
 
         .salary-form-grid {
             display: grid;
-            grid-template-columns: 1fr 1.2fr auto;
+            grid-template-columns: 1fr auto;
             gap: 1rem;
             align-items: flex-end;
         }
@@ -690,52 +692,134 @@
         .mobile-nav-item i { font-size: 1.1rem; }
         .mobile-nav-item.active { color: var(--primary); }
 
+        .calendar-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .calendar-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .cal-month-badge {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            border: 1px solid rgba(37, 99, 235, 0.2);
+        }
+
+        .cal-nav-btns {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
         .calendar-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
             gap: 4px;
             background: var(--border);
-            border-radius: 8px;
+            border-radius: 10px;
             overflow: hidden;
+            padding: 2px;
         }
 
         .cal-day-head {
-            background: var(--surface);
-            padding: 0.5rem;
+            background: var(--primary-light);
+            padding: 0.5rem 0.2rem;
             text-align: center;
-            font-weight: 600;
+            font-weight: 700;
             font-size: 0.75rem;
-            color: var(--text-muted);
+            border-radius: 8px;
+            color: var(--primary);
+            text-transform: uppercase;
         }
 
         .cal-day-cell {
             background: var(--surface);
-            min-height: 85px;
-            padding: 0.4rem;
-            font-size: 0.75rem;
+            aspect-ratio: 1 / 1;
+            min-height: 48px;
+            padding: 0.3rem 0.2rem;
+            font-size: 0.8rem;
             display: flex;
             flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition);
+            position: relative;
+            user-select: none;
+        }
+
+        .cal-day-cell:hover {
+            background: var(--primary-light);
+            transform: scale(1.02);
         }
 
         .cal-day-cell.empty {
             background: var(--bg);
-            opacity: 0.4;
+            opacity: 0.3;
+            cursor: default;
         }
 
-        .cal-date {
-            font-weight: 700;
-            margin-bottom: 0.25rem;
+        .cal-day-cell.is-today {
+            background: var(--primary-light);
+            border: 2px solid var(--primary);
+            font-weight: 800;
         }
 
-        .cal-tag {
-            font-size: 0.65rem;
-            padding: 2px 4px;
-            border-radius: 4px;
+        .cal-day-cell.is-today .cal-date-num {
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .cal-day-cell.is-weekend .cal-date-num {
+            color: var(--warning);
+        }
+
+        .cal-day-cell.is-holiday {
+            background: rgba(239, 68, 68, 0.06);
+        }
+
+        .cal-day-cell.is-holiday .cal-date-num {
+            color: var(--danger);
+            font-weight: 800;
+        }
+
+        .cal-date-num {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-top: 2px;
+        }
+
+        .cal-dots-wrap {
+            display: flex;
+            gap: 3px;
+            align-items: center;
+            justify-content: center;
             margin-bottom: 2px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            height: 8px;
         }
+
+        .cal-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .cal-dot.income { background: var(--success); }
+        .cal-dot.expense { background: var(--danger); }
+        .cal-dot.holiday { background: #dc2626; }
 
         .snack-grid {
             display: grid;
@@ -755,6 +839,7 @@
             cursor: pointer;
             transition: var(--transition);
             position: relative;
+            overflow: hidden;
         }
 
         .snack-card:hover {
@@ -768,13 +853,140 @@
             border-color: var(--accent);
         }
 
+        .snack-corner-tag {
+            position: absolute;
+            top: 8px;
+            right: -24px;
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 0.58rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 2px 24px;
+            transform: rotate(45deg);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+            z-index: 5;
+            letter-spacing: 0.5px;
+            pointer-events: none;
+            line-height: 1;
+        }
+
         .snack-card.status-saved { border-left: 4px solid var(--success); }
         .snack-card.status-over { border-left: 4px solid var(--danger); }
         .snack-card.status-exact { border-left: 4px solid var(--primary); }
 
+        .snack-card.is-today {
+            border: 2px solid var(--primary) !important;
+            background: var(--surface) !important;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.dark-mode .snack-card.is-today {
+            background: var(--surface) !important;
+            border-color: var(--primary) !important;
+        }
+
+        .snack-card.is-today::before {
+            content: '';
+            position: absolute;
+            top: -120%;
+            left: -120%;
+            width: 340%;
+            height: 340%;
+            background: linear-gradient(
+                45deg,
+                transparent 40%,
+                rgba(255, 255, 255, 0.75) 50%,
+                transparent 60%
+            );
+            transform: rotate(25deg);
+            animation: shinyShimmer 3.2s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        body.dark-mode .snack-card.is-today::before {
+            background: linear-gradient(
+                45deg,
+                transparent 40%,
+                rgba(255, 255, 255, 0.18) 50%,
+                transparent 60%
+            );
+        }
+
+        @keyframes shinyShimmer {
+            0% { transform: translate(-100%, -100%) rotate(25deg); }
+            100% { transform: translate(100%, 100%) rotate(25deg); }
+        }
+
+        .today-badge {
+            display: none;
+        }
+
         .snack-date { font-weight: 700; font-size: 0.8rem; }
         .snack-target { font-size: 0.7rem; color: var(--text-muted); }
         .snack-actual { font-size: 0.825rem; font-weight: 700; margin-top: 0.2rem; }
+
+        .swipe-save-container {
+            position: relative;
+            width: 100%;
+            height: 46px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 23px;
+            overflow: hidden;
+            user-select: none;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 0.75rem;
+            cursor: pointer;
+        }
+
+        .swipe-save-text {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            pointer-events: none;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s;
+        }
+
+        .swipe-save-fill {
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 0px;
+            background: var(--primary);
+            border-radius: 23px 0 0 23px;
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        .swipe-save-handle {
+            position: absolute;
+            left: 3px;
+            top: 3px;
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+
+        .swipe-save-handle:active {
+            cursor: grabbing;
+        }
 
         .snack-header-bar {
             display: flex;
@@ -982,6 +1194,180 @@
             font-size: 0.75rem;
         }
 
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #cbd5e1;
+            transition: .3s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        .settings-wrapper {
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .settings-bar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .settings-bar:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .settings-bar-header {
+            padding: 1.15rem 1.4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.2s ease;
+        }
+
+        .settings-bar-header:hover {
+            background: var(--bg);
+        }
+
+        .settings-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .settings-bar-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+
+        .settings-bar-title {
+            font-size: 0.975rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .settings-bar-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .settings-bar-content {
+            padding: 1.25rem 1.4rem;
+            border-top: 1px solid var(--border);
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .settings-bar-content.open {
+            display: block;
+        }
+
+        .chevron-rotate {
+            transition: transform 0.25s ease;
+        }
+
+        .chevron-rotate.open {
+            transform: rotate(180deg);
+        }
+
+        .settings-danger-bar {
+            border-color: rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.03);
+        }
+
+        .capsule-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.4rem;
+            background: var(--bg);
+            padding: 0.3rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .capsule-btn {
+            padding: 0.45rem 0.65rem;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.825rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            user-select: none;
+        }
+
+        .capsule-btn:hover {
+            color: var(--text-main);
+        }
+
+        .capsule-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+        }
+
+        .capsule-btn.active-expense {
+            background: var(--danger);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.25);
+        }
+
+        .capsule-btn.active-income {
+            background: var(--success);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+        }
+
+        .card-clickable {
+            cursor: pointer;
+        }
+
+        .card-clickable:hover {
+            border-color: var(--primary);
+        }
+
         .mobile-only { display: none; }
         .desktop-only { display: block; }
 
@@ -1009,7 +1395,7 @@
                 display: none !important;
             }
             .salary-form-grid {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: 1fr;
                 gap: 0.75rem;
             }
             .salary-actions-mobile {
@@ -1026,6 +1412,22 @@
                 margin-bottom: 1rem;
             }
             .tx-title-area { margin-bottom: 0.25rem; }
+
+            .cal-day-head {
+                font-size: 0.68rem;
+                padding: 0.4rem 0.1rem;
+            }
+            .cal-day-cell {
+                min-height: 40px;
+                padding: 0.2rem 0.1rem;
+            }
+            .cal-date-num {
+                font-size: 0.75rem;
+            }
+            .cal-dot {
+                width: 5px;
+                height: 5px;
+            }
         }
 
         @media print {
@@ -1041,9 +1443,9 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <aside class="sidebar" id="sidebar">
-        <div class="sidebar-brand">
-            <i class="fa-solid fa-wallet"></i>
-            <h2>GajiKu Master</h2>
+        <div class="sidebar-brand" id="sidebarBrandContainer">
+            <i class="fa-solid fa-wallet" id="defaultSidebarLogo"></i>
+            <h2 id="sidebarAppTitle">GajiKu Master</h2>
         </div>
         <ul class="sidebar-menu">
             <li><a href="#" class="nav-link active" data-view="dashboard"><i class="fa-solid fa-chart-area"></i> Beranda</a></li>
@@ -1083,34 +1485,7 @@
         <div class="content-area">
             
             <section id="view-dashboard" class="view-section active">
-                <div class="card" style="margin-bottom: 1.25rem; padding: 0.85rem 1.25rem;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
-                        <span style="font-weight:700; font-size:0.95rem;"> Cetak & Unduh Data</span>
-                        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                            <button class="btn btn-secondary btn-sm" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak</button>
-                            <button class="btn btn-danger btn-sm" id="btnDashExportPDF"><i class="fa-solid fa-file-pdf"></i> Unduh PDF</button>
-                            <button class="btn btn-success btn-sm" id="btnDashExportExcel"><i class="fa-solid fa-file-excel"></i> Unduh Excel</button>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="grid-cards">
-                    <div class="card">
-                        <div class="card-header-sm">
-                            <span class="card-title-sm">Gaji Bulanan</span>
-                            <div class="card-icon-wrap" style="background:rgba(37,99,235,0.15); color:var(--primary);"><i class="fa-solid fa-money-bill-wave"></i></div>
-                        </div>
-                        <div class="card-value" id="dashTotalSalary">Rp0</div>
-                        <div class="card-subtext" id="dashSalarySub">Periode Aktif</div>
-                    </div>
-                    <div class="card">
-                        <div class="card-header-sm">
-                            <span class="card-title-sm">Sisa Uang Gaji</span>
-                            <div class="card-icon-wrap" style="background:rgba(245,158,11,0.15); color:var(--accent);"><i class="fa-solid fa-money-bill-wave"></i></div>
-                        </div>
-                        <div class="card-value" id="dashRemaining">Rp0</div>
-                        <div class="card-subtext">Saldo Kas / Sisa Bebas</div>
-                    </div>
                     <div class="card">
                         <div class="card-header-sm">
                             <span class="card-title-sm">Total Pemasukan</span>
@@ -1126,7 +1501,23 @@
                         </div>
                         <div class="card-value" id="dashTotalExpense">Rp0</div>
                         <div class="card-subtext" id="dashExpenseRatio">0% dari Pemasukan</div>
-                    </div>                    
+                    </div>
+                    <div class="card">
+                        <div class="card-header-sm">
+                            <span class="card-title-sm">Sisa Anggaran</span>
+                            <div class="card-icon-wrap" style="background:rgba(245,158,11,0.15); color:var(--accent);"><i class="fa-solid fa-wallet"></i></div>
+                        </div>
+                        <div class="card-value" id="dashRemainingBudget">Rp0</div>
+                        <div class="card-subtext" id="dashRemainingBudgetSub">Sisa anggaran operasional</div>
+                    </div>
+                    <div class="card card-clickable" onclick="switchView('savings')" title="Klik untuk membuka halaman Uang Simpanan">
+                        <div class="card-header-sm">
+                            <span class="card-title-sm">Uang Simpanan</span>
+                            <div class="card-icon-wrap" style="background:rgba(37,99,235,0.15); color:var(--primary);"><i class="fa-solid fa-piggy-bank"></i></div>
+                        </div>
+                        <div class="card-value" id="dashTotalSavings">Rp0</div>
+                        <div class="card-subtext" id="dashSavingsSub">Data bulan lalu belum ada</div>
+                    </div>
                 </div>
 
                 <div class="grid-2">
@@ -1155,8 +1546,31 @@
                 </div>
 
                 <div class="card" style="margin-bottom:1.5rem;">
-                    <div class="card-title">Kalender Transaksi</div>
+                    <div class="calendar-card-header">
+                        <div class="calendar-title-wrap">
+                            <h3 style="font-size:1.05rem; font-weight:700; color:var(--text-main); margin:0;">
+                                <i class="fa-regular fa-calendar-days" style="color:var(--primary); margin-right:6px;"></i> Kalender Transaksi
+                            </h3>
+                            <span class="cal-month-badge" id="calCurrentMonthLabel">Oktober 2026</span>
+                        </div>
+                        <div class="cal-nav-btns">
+                            <button class="btn btn-secondary btn-sm" id="btnCalPrev" title="Bulan Sebelumnya" onclick="changeCalMonth(-1)">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button class="btn btn-secondary btn-sm" id="btnCalToday" title="Ke Hari Ini" onclick="resetCalToToday()">
+                                Hari Ini
+                            </button>
+                            <button class="btn btn-secondary btn-sm" id="btnCalNext" title="Bulan Berikutnya" onclick="changeCalMonth(1)">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
                     <div class="calendar-grid" id="calendarGrid"></div>
+                    <div style="display:flex; flex-wrap:wrap; gap:1rem; margin-top:0.85rem; padding-top:0.65rem; border-top:1px dashed var(--border); font-size:0.75rem; color:var(--text-muted);">
+                        <span style="display:inline-flex; align-items:center; gap:5px;"><span class="cal-dot holiday"></span> Hari Raya / Libur Nasional</span>
+                        <span style="display:inline-flex; align-items:center; gap:5px;"><span class="cal-dot income"></span> Ada Pemasukan</span>
+                        <span style="display:inline-flex; align-items:center; gap:5px;"><span class="cal-dot expense"></span> Ada Pengeluaran</span>
+                    </div>
                 </div>
 
                 <div class="card" style="margin-bottom:1.5rem;">
@@ -1177,7 +1591,7 @@
                 <div id="salaryInitPlanCard" class="salary-card-box" style="display:none; text-align:center; padding:2.5rem 1.5rem;">
                     <div style="font-size:3rem; color:var(--primary); margin-bottom:0.75rem;"><i class="fa-solid fa-calendar-plus"></i></div>
                     <h3 style="font-size:1.25rem; font-weight:700; margin-bottom:0.5rem;">Perencanaan Periode Belum Dibuat</h3>
-                    <p style="font-size:0.875rem; color:var(--text-muted); max-width:480px; margin:0 auto 1.25rem;">Atur rentang periode gaji dan nominal gaji bersih Anda untuk mulai mengalokasikan anggaran keuangan bulanan.</p>
+                    <p style="font-size:0.875rem; color:var(--text-muted); max-width:480px; margin:0 auto 1.25rem;">Atur rentang periode gaji Anda untuk mulai mencatat pemasukan dan mengalokasikan anggaran keuangan bulanan.</p>
                     <button class="btn btn-primary" id="btnStartPlan" style="padding:0.75rem 2rem; font-size:0.95rem;"><i class="fa-solid fa-plus-circle"></i> Buat Perencanaan</button>
                 </div>
 
@@ -1188,46 +1602,41 @@
                     </div>
                     <div class="salary-form-grid">
                         <div class="salary-fg">
-                            <label>Gaji Bersih (Rp)</label>
-                            <input type="text" class="form-control currency-input" id="txtSalaryInput" placeholder="Rp5.000.000">
-                        </div>
-                        <div class="salary-fg">
                             <label>Rentang Periode</label>
-                            <input type="text" class="form-control" id="txtSalaryPeriodRange" placeholder="30 Sep 2026 - 29 Okt 2026">
+                            <input type="text" class="form-control" id="txtSalaryPeriodRange" placeholder="23 Nov 2026 - 22 Des 2026">
                         </div>
                         <div class="salary-actions-desktop">
-                            <button class="btn btn-primary salary-btn-simpan" id="btnSaveSalary"><i class="fa-solid fa-check"></i> Simpan Perencanaan</button>
+                            <button class="btn btn-secondary" id="btnCancelPlanEditDesktop" onclick="cancelPlanEdit()" style="padding:0.65rem 1.5rem;">Batal</button>
+                            <button class="btn btn-primary salary-btn-simpan" id="btnSaveSalary">Terapkan</button>
                         </div>
                     </div>
                     <div class="salary-actions-mobile">
                         <button class="btn btn-secondary" onclick="cancelPlanEdit()">Batal</button>
-                        <button class="btn btn-primary" id="btnSaveSalaryMobile" onclick="triggerSaveSalary()">Simpan</button>
+                        <button class="btn btn-primary" id="btnSaveSalaryMobile" onclick="triggerSaveSalary()">Terapkan</button>
                     </div>
                 </div>
 
                 <div id="salaryReadDashboardCard" class="income-dashboard-box" style="display:none;">
                     <div class="income-dashboard-header">
                         <div>
-                            <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted); uppercase; tracking-wider;">TOTAL UANG BULANAN PERIODE INI</span>
+                            <span style="font-size:0.825rem; font-weight:600; color:var(--text-muted);">Pemasukan Bulan Ini</span>
                             <div class="income-display-val" id="salaryDashTotalVal">Rp0</div>
-                            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
-                                Gaji Utama: <strong id="salaryDashBaseVal" style="color:var(--text-main);">Rp0</strong> | 
-                                Pemasukan Tambahan: <strong id="salaryDashExtraVal" style="color:var(--success);">+Rp0</strong>
-                            </div>
                         </div>
                         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem;">
-                            <span class="badge badge-info" id="salaryDashRangeBadge" style="font-size:0.8rem; padding:0.4rem 0.8rem;"><i class="fa-regular fa-calendar-days"></i> -- s/d --</span>
-                            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.25rem;">
-                                <button class="btn btn-secondary btn-sm" onclick="showPlanEditForm()"><i class="fa-solid fa-pen-to-square"></i> Edit Periode</button>
-                                <button class="btn btn-warning btn-sm" onclick="handleTutupBuku()"><i class="fa-solid fa-lock"></i> Tutup Periode</button>
-                            </div>
+                            <span class="badge badge-info" id="salaryDashRangeBadge" style="font-size:0.8rem; padding:0.4rem 0.8rem;"><i class="fa-regular fa-calendar-days"></i> -- S/D --</span>
                         </div>
                     </div>
 
-                    <div style="margin-top:1rem; border-top:1px dashed var(--border); padding-top:0.85rem;">
+                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.25rem; margin-bottom:1rem;">
+                        <button class="btn btn-secondary btn-sm" style="flex:1; justify-content:center;" onclick="showPlanEditForm()"><i class="fa-solid fa-pen-to-square"></i> Edit Periode</button>
+                        <button class="btn btn-primary btn-sm" style="flex:1; justify-content:center;" onclick="openModalIncomeFromSalary()"><i class="fa-solid fa-plus"></i> Pemasukan</button>
+                        <button class="btn btn-warning btn-sm" style="flex:1; justify-content:center;" onclick="handleTutupBuku()"><i class="fa-solid fa-lock"></i> Tutup Buku</button>
+                    </div>
+
+                    <div style="margin-top:0.75rem; border-top:1px dashed var(--border); padding-top:0.85rem;">
                         <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; font-weight:700;">
                             <span><i class="fa-solid fa-chart-column" style="color:var(--primary);"></i> Proporsi Sumber Pemasukan</span>
-                            <span id="salaryDashIncomeCount">1 Sumber</span>
+                            <span id="salaryDashIncomeCount">0 Sumber</span>
                         </div>
                         <div class="income-stacked-bar-container" id="incomeStackedBar"></div>
                         <div class="income-source-legends" id="incomeSourceLegends"></div>
@@ -1241,7 +1650,7 @@
                     </div>
                     <div class="table-responsive">
                         <table>
-                            <thead><tr><th>Kategori</th><th>Tipe</th><th>Nilai</th><th>Nominal (Rp)</th><th>Aksi</th></tr></thead>
+                            <thead><tr><th>Kategori</th><th>Tipe</th><th>Nilai</th><th>Nominal (Rp)</th><th>Tombol Aksi</th></tr></thead>
                             <tbody id="tableAllocItems"></tbody>
                         </table>
                     </div>
@@ -1363,7 +1772,7 @@
                     <div class="form-row" style="align-items:flex-end; margin-top:1.25rem; display:none;">
                         <div class="form-group" style="margin-bottom:0;">
                             <label>Jatah Uang Jajan Bulanan (Rp)</label>
-                            <input type="text" class="form-control currency-input" id="txtSnackTotalBudget" value="550000">
+                            <input type="text" inputmode="numeric" class="form-control currency-input" id="txtSnackTotalBudget" value="550000">
                         </div>
                         <div style="margin-bottom:0;">
                             <button class="btn btn-primary" id="btnSaveSnackConfig" style="width:100%;"><i class="fa-solid fa-save"></i> Simpan</button>
@@ -1667,25 +2076,90 @@
                         </div>
                     </div>
                     <div class="card">
-                        <div class="card-title">Data Demo & Reset Data</div>
-                        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Muat data contoh realistis untuk uji coba atau reset seluruh data sistem.</p>
+                        <div class="card-title">Data Demo</div>
+                        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Muat data contoh realistis untuk uji coba fitur seluruh aplikasi.</p>
                         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
                             <button class="btn btn-success" id="btnLoadDemo"><i class="fa-solid fa-wand-magic-sparkles"></i> Muat Data Demo</button>
-                            <button class="btn btn-danger" id="btnResetData"><i class="fa-solid fa-trash-can"></i> Reset Semua Data</button>
                         </div>
                     </div>
                 </div>
             </section>
 
             <section id="view-settings" class="view-section">
-                <div class="card" style="max-width:450px; margin: 0 auto;">
-                    <div class="card-title"> Pengaturan</div>
-                    <div class="form-group" style="margin-top:1rem;">
-                        <label>Tema Aplikasi </label>
-                        <button class="btn btn-secondary" id="btnToggleDark" style="width:100%; justify-content:center; gap:0.75rem; padding:0.85rem; font-size:1rem;">
-                            <i class="fa-solid fa-moon"></i> <span>Ganti Tema</span>
-                        </button>
+                <div class="settings-wrapper">
+                    
+                    <div class="settings-bar">
+                        <div class="settings-bar-header" id="btnToggleSystemSettings">
+                            <div class="settings-bar-left">
+                                <div class="settings-bar-icon" style="background:rgba(37,99,235,0.12); color:var(--primary);">
+                                    <i class="fa-solid fa-sliders"></i>
+                                </div>
+                                <div>
+                                    <div class="settings-bar-title">Pengaturan Sistem</div>
+                                    <div class="settings-bar-sub">Ubah nama aplikasi dan logo tampilan</div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-down chevron-rotate" id="iconChevronSystem" style="color:var(--text-muted);"></i>
+                        </div>
+                        <div class="settings-bar-content" id="contentSystemSettings">
+                            <form id="formSystemSettings">
+                                <div class="form-group">
+                                    <label>Nama Aplikasi</label>
+                                    <input type="text" class="form-control" id="txtAppName" placeholder="Contoh: GajiKu Master">
+                                </div>
+                                <div class="form-group">
+                                    <label>Logo Aplikasi</label>
+                                    <div style="display:flex; align-items:center; gap:1rem; padding:0.75rem 1rem; background:var(--bg); border-radius:10px; border:1px solid var(--border); margin-bottom:0.75rem;">
+                                        <div id="settingsLogoPreviewBox" style="width:48px; height:48px; border-radius:10px; background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;"></div>
+                                        <div style="flex:1; min-width:0;">
+                                            <div id="lblCustomLogoStatus" style="font-size:0.8rem;"></div>
+                                        </div>
+                                        <button type="button" class="btn btn-danger btn-sm" id="btnRemoveCustomLogo" style="display:none; flex-shrink:0;" title="Hapus Logo Kustom & Kembalikan ke Standar">
+                                            <i class="fa-solid fa-trash-can"></i> Hapus Logo
+                                        </button>
+                                    </div>
+                                    <input type="file" class="form-control" id="fileAppLogo" accept="image/*">
+                                </div>
+                                <div style="display:flex; justify-content:flex-end; margin-top:1rem;">
+                                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan</button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
+
+                    <div class="settings-bar">
+                        <div class="settings-bar-header" style="cursor:default;">
+                            <div class="settings-bar-left">
+                                <div class="settings-bar-icon" style="background:rgba(124,58,237,0.12); color:var(--secondary);">
+                                    <i id="themeIcon" class="fa-solid fa-sun"></i>
+                                </div>
+                                <div>
+                                    <div class="settings-bar-title">Mode Tampilan</div>
+                                    <div class="settings-bar-sub" id="lblThemeStatus">Mode Terang Aktif</div>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggleThemeSwitch">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-bar settings-danger-bar">
+                        <div class="settings-bar-header" id="btnResetData">
+                            <div class="settings-bar-left">
+                                <div class="settings-bar-icon" style="background:rgba(239,68,68,0.14); color:var(--danger);">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                </div>
+                                <div>
+                                    <div class="settings-bar-title" style="color:var(--danger);">Reset Semua Data</div>
+                                    <div class="settings-bar-sub">Hapus permanen seluruh catatan transaksi, alokasi, tabungan, dan pengaturan</div>
+                                </div>
+                            </div>
+                            <span class="btn btn-danger btn-sm" style="pointer-events:none;"><i class="fa-solid fa-trash-can"></i> Reset</span>
+                        </div>
+                    </div>
+
                 </div>
             </section>
 
@@ -1699,7 +2173,7 @@
     <nav class="mobile-nav">
         <a href="#" class="mobile-nav-item active" data-view="dashboard"><i class="fa-solid fa-chart-area"></i>Beranda</a>
         <a href="#" class="mobile-nav-item" data-view="salary"><i class="fa-solid fa-chart-pie"></i>Alokasi</a>
-        <a href="#" class="mobile-nav-item" data-view="monthly_report"><i class="fa-solid fa-file-invoice-dollar"></i>Laporan</a>
+        <a href="#" class="mobile-nav-item" data-view="jajan"><i class="fa-solid fa-wallet"></i>Uang Jajan</a>
         <a href="#" class="mobile-nav-item" data-view="expenses"><i class="fa-solid fa-money-bill-transfer"></i>Riwayat</a>
         <a href="#" class="mobile-nav-item" id="btnMobileMenu"><i class="fa-solid fa-bars"></i>Menu</a>
     </nav>
@@ -1713,12 +2187,17 @@
             <div class="modal-body">
                 <form id="formTx">
                     <input type="hidden" id="txId">
-                    <div class="form-group">
+                    <div class="form-group" id="groupTxType">
                         <label>Jenis Transaksi</label>
-                        <select class="form-control" id="txType">
-                            <option value="expense">Pengeluaran</option>
-                            <option value="income">Pemasukan</option>
-                        </select>
+                        <input type="hidden" id="txType" value="expense">
+                        <div class="capsule-group" id="capsuleTxType">
+                            <button type="button" class="capsule-btn active-expense" data-val="expense" onclick="setTxTypeCapsule('expense')">
+                                <i class="fa-solid fa-arrow-trend-down"></i> Pengeluaran
+                            </button>
+                            <button type="button" class="capsule-btn" data-val="income" onclick="setTxTypeCapsule('income')">
+                                <i class="fa-solid fa-arrow-trend-up"></i> Pemasukan
+                            </button>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label>Keterangan</label>
@@ -1727,7 +2206,7 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label>Nominal (Rp)</label>
-                            <input type="text" class="form-control currency-input" id="txAmount" required placeholder="0">
+                            <input type="text" inputmode="numeric" class="form-control currency-input" id="txAmount" required placeholder="0">
                         </div>
                         <div class="form-group">
                             <label>Tanggal</label>
@@ -1782,14 +2261,19 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label>Tipe Alokasi</label>
-                            <select class="form-control" id="allocType">
-                                <option value="percent">Persentase (%)</option>
-                                <option value="fixed">Nominal Tetap (Rp)</option>
-                            </select>
+                            <input type="hidden" id="allocType" value="percent">
+                            <div class="capsule-group" id="capsuleAllocType">
+                                <button type="button" class="capsule-btn active" data-val="percent" onclick="setAllocTypeCapsule('percent')">
+                                    <i class="fa-solid fa-percent"></i>
+                                </button>
+                                <button type="button" class="capsule-btn" data-val="fixed" onclick="setAllocTypeCapsule('fixed')">
+                                    <i class="fa-solid fa-rupiah-sign"></i>
+                                </button>
+                            </div>
                         </div>
                         <div class="form-group">
                             <label>Nilai (% / Rp)</label>
-                            <input type="number" class="form-control" id="allocVal" required placeholder="10">
+                            <input type="text" inputmode="numeric" class="form-control" id="allocVal" required placeholder="10">
                         </div>
                     </div>
                     <div style="display:flex; gap:0.5rem; margin-top:1.25rem;">
@@ -1801,7 +2285,6 @@
         </div>
     </div>
 
-    <!-- Modal Detail Pengeluaran Harian Uang Jajan -->
     <div class="modal-overlay" id="modalSnackDetail">
         <div class="modal-card" style="max-width: 600px;">
             <div class="modal-header">
@@ -1839,11 +2322,20 @@
                             </div>
                             <div class="form-group" style="margin-bottom:0.5rem;">
                                 <label>Nominal (Rp)</label>
-                                <input type="text" class="form-control currency-input" id="snackItemAmt" required placeholder="0">
+                                <input type="text" inputmode="numeric" class="form-control currency-input" id="snackItemAmt" required placeholder="0">
                             </div>
                         </div>
-                        <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
-                            <button type="submit" class="btn btn-primary btn-sm" style="flex:1;"><i class="fa-solid fa-plus"></i> Simpan Item</button>
+
+                        <div class="swipe-save-container" id="snackSwipeSaveContainer">
+                            <div class="swipe-save-fill" id="snackSwipeSaveFill"></div>
+                            <div class="swipe-save-text" id="snackSwipeSaveText"><i class="fa-solid fa-angles-right"></i> Geser ke kanan untuk menyimpan</div>
+                            <div class="swipe-save-handle" id="snackSwipeSaveHandle">
+                                <i class="fa-solid fa-arrow-right" id="snackSwipeHandleIcon"></i>
+                            </div>
+                        </div>
+                        <button type="submit" id="btnHiddenSubmitSnackItem" style="display:none;"></button>
+
+                        <div style="display:flex; justify-content:flex-end; margin-top:0.5rem;">
                             <button type="button" class="btn btn-secondary btn-sm" id="btnCancelSnackItem" style="display:none;" onclick="resetSnackItemForm()">Batal Edit</button>
                         </div>
                     </form>
@@ -1877,6 +2369,304 @@
         const DEDICATED_TAB_CATEGORIES = ["Uang Jajan", "Jajan", "Bensin", "Parkir", "Berbagi & Sedekah", "Sedekah", "Zakat"];
 
         const PALETTE_COLORS = ['#2563eb', '#10b981', '#f59e0b', '#7c3aed', '#06b6d4', '#ec4899', '#f97316', '#64748b'];
+        const DEFAULT_LOTTIE_URL = 'https://lottie.host/ce1bc3e4-94d5-4715-9355-1e5e766ef2f6/vlbTvqRgJV.lottie';
+
+        // Data fallback komprehensif hari raya keagamaan & hari libur nasional Indonesia
+        const BUILTIN_ID_HOLIDAYS = {
+            // Tahun 2025
+            '2025-01-01': 'Tahun Baru 2025 Masehi',
+            '2025-01-27': 'Isra Mikraj Nabi Muhammad SAW',
+            '2025-01-28': 'Cuti Bersama Tahun Baru Imlek',
+            '2025-01-29': 'Tahun Baru Imlek 2576 Kongzili',
+            '2025-03-28': 'Cuti Bersama Hari Suci Nyepi',
+            '2025-03-29': 'Hari Suci Nyepi Tahun Baru Saka 1947',
+            '2025-03-31': 'Hari Raya Idul Fitri 1446 Hijriah',
+            '2025-04-01': 'Hari Raya Idul Fitri 1446 Hijriah',
+            '2025-04-02': 'Cuti Bersama Idul Fitri 1446 H',
+            '2025-04-03': 'Cuti Bersama Idul Fitri 1446 H',
+            '2025-04-04': 'Cuti Bersama Idul Fitri 1446 H',
+            '2025-04-07': 'Cuti Bersama Idul Fitri 1446 H',
+            '2025-04-18': 'Wafat Yesus Kristus (Jumat Agung)',
+            '2025-04-20': 'Hari Kebangkitan Yesus Kristus (Paskah)',
+            '2025-05-01': 'Hari Buruh Internasional',
+            '2025-05-12': 'Hari Raya Waisak 2569 BE',
+            '2025-05-13': 'Cuti Bersama Hari Raya Waisak',
+            '2025-05-29': 'Kenaikan Yesus Kristus',
+            '2025-05-30': 'Cuti Bersama Kenaikan Yesus Kristus',
+            '2025-06-01': 'Hari Lahir Pancasila',
+            '2025-06-06': 'Hari Raya Idul Adha 1446 Hijriah',
+            '2025-06-09': 'Cuti Bersama Idul Adha 1446 H',
+            '2025-06-27': 'Tahun Baru Islam 1447 Hijriah',
+            '2025-08-17': 'Hari Kemerdekaan Republik Indonesia',
+            '2025-09-05': 'Maulid Nabi Muhammad SAW',
+            '2025-12-25': 'Hari Raya Natal',
+            '2025-12-26': 'Cuti Bersama Hari Raya Natal',
+
+            // Tahun 2026
+            '2026-01-01': 'Tahun Baru 2026 Masehi',
+            '2026-01-16': 'Isra Mikraj Nabi Muhammad SAW',
+            '2026-02-16': 'Cuti Bersama Tahun Baru Imlek',
+            '2026-02-17': 'Tahun Baru Imlek 2577 Kongzili',
+            '2026-03-18': 'Cuti Bersama Hari Suci Nyepi',
+            '2026-03-19': 'Hari Suci Nyepi Tahun Baru Saka 1948',
+            '2026-03-20': 'Cuti Bersama Idul Fitri 1447 H',
+            '2026-03-21': 'Hari Raya Idul Fitri 1447 Hijriah',
+            '2026-03-22': 'Hari Raya Idul Fitri 1447 Hijriah',
+            '2026-03-23': 'Cuti Bersama Idul Fitri 1447 H',
+            '2026-03-24': 'Cuti Bersama Idul Fitri 1447 H',
+            '2026-04-03': 'Wafat Yesus Kristus (Jumat Agung)',
+            '2026-04-05': 'Hari Kebangkitan Yesus Kristus (Paskah)',
+            '2026-05-01': 'Hari Buruh Internasional',
+            '2026-05-14': 'Kenaikan Yesus Kristus',
+            '2026-05-15': 'Cuti Bersama Kenaikan Yesus Kristus',
+            '2026-05-27': 'Hari Raya Idul Adha 1447 Hijriah',
+            '2026-05-28': 'Cuti Bersama Idul Adha 1447 H',
+            '2026-05-31': 'Hari Raya Waisak 2570 BE',
+            '2026-06-01': 'Hari Lahir Pancasila',
+            '2026-06-16': 'Tahun Baru Islam 1448 Hijriah',
+            '2026-08-17': 'Hari Kemerdekaan Republik Indonesia',
+            '2026-08-25': 'Maulid Nabi Muhammad SAW',
+            '2026-12-24': 'Cuti Bersama Hari Raya Natal',
+            '2026-12-25': 'Hari Raya Natal',
+
+            // Tahun 2027
+            '2027-01-01': 'Tahun Baru 2027 Masehi',
+            '2027-01-05': 'Isra Mikraj Nabi Muhammad SAW',
+            '2027-02-06': 'Tahun Baru Imlek 2578 Kongzili',
+            '2027-03-08': 'Hari Suci Nyepi Tahun Baru Saka 1949',
+            '2027-03-10': 'Hari Raya Idul Fitri 1448 Hijriah',
+            '2027-03-11': 'Hari Raya Idul Fitri 1448 Hijriah',
+            '2027-03-26': 'Wafat Yesus Kristus (Jumat Agung)',
+            '2027-03-28': 'Hari Kebangkitan Yesus Kristus (Paskah)',
+            '2027-05-01': 'Hari Buruh Internasional',
+            '2027-05-06': 'Kenaikan Yesus Kristus',
+            '2027-05-17': 'Hari Raya Idul Adha 1448 Hijriah',
+            '2027-05-20': 'Hari Raya Waisak 2571 BE',
+            '2027-06-01': 'Hari Lahir Pancasila',
+            '2027-06-06': 'Tahun Baru Islam 1449 Hijriah',
+            '2027-08-15': 'Maulid Nabi Muhammad SAW',
+            '2027-08-17': 'Hari Kemerdekaan Republik Indonesia',
+            '2027-12-25': 'Hari Raya Natal'
+        };
+
+        let nationalHolidaysCache = { ...BUILTIN_ID_HOLIDAYS };
+        let fetchedHolidayYears = {};
+
+        async function fetchNationalHolidays(year) {
+            if (fetchedHolidayYears[year]) return;
+            fetchedHolidayYears[year] = true;
+            try {
+                const res = await fetch(`https://dayoffapi.vercel.app/api?year=${year}`);
+                if (!res.ok) throw new Error('API dayoff tidak merespons');
+                const data = await res.json();
+                if (Array.isArray(data)) {
+                    data.forEach(item => {
+                        if (item.tanggal && item.keterangan) {
+                            const parts = item.tanggal.split('-');
+                            if (parts.length === 3) {
+                                const normalizedDate = `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
+                                nationalHolidaysCache[normalizedDate] = item.keterangan;
+                            }
+                        }
+                    });
+                    renderRealCalendar();
+                }
+            } catch (err) {
+                try {
+                    const fallbackRes = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/ID`);
+                    if (fallbackRes.ok) {
+                        const fallbackData = await fallbackRes.json();
+                        if (Array.isArray(fallbackData)) {
+                            fallbackData.forEach(h => {
+                                if (h.date && (h.localName || h.name)) {
+                                    nationalHolidaysCache[h.date] = h.localName || h.name;
+                                }
+                            });
+                            renderRealCalendar();
+                        }
+                    }
+                } catch (e2) {
+                    // Tetap menggunakan data hari libur & hari raya bawaan
+                }
+            }
+        }
+
+        let calViewYear = new Date().getFullYear();
+        let calViewMonth = new Date().getMonth() + 1;
+
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            const targetSec = document.getElementById(`view-${viewName}`);
+            if (targetSec) targetSec.classList.add('active');
+
+            document.querySelectorAll('.nav-link, .mobile-nav-item').forEach(link => {
+                if (link.getAttribute('data-view') === viewName) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+
+            document.getElementById('sidebar')?.classList.remove('active');
+            document.getElementById('sidebarOverlay')?.classList.remove('active');
+
+            const fab = document.getElementById('quickFab');
+            if (fab) {
+                fab.style.display = (viewName === 'expenses' || viewName === 'dashboard') ? 'flex' : 'none';
+            }
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove('active');
+        }
+
+        function showPlanEditForm() {
+            document.getElementById('salaryInitPlanCard').style.display = 'none';
+            document.getElementById('salaryFormCard').style.display = 'block';
+            document.getElementById('salaryReadDashboardCard').style.display = 'none';
+            
+            if (appState.isSalaryPlanCreated || getTotalMonthlyIncome() > 0) {
+                document.getElementById('btnCancelPlanEdit').style.display = 'inline-flex';
+                const btnDesktopCancel = document.getElementById('btnCancelPlanEditDesktop');
+                if (btnDesktopCancel) btnDesktopCancel.style.display = 'inline-flex';
+            } else {
+                document.getElementById('btnCancelPlanEdit').style.display = 'none';
+                const btnDesktopCancel = document.getElementById('btnCancelPlanEditDesktop');
+                if (btnDesktopCancel) btnDesktopCancel.style.display = 'none';
+            }
+        }
+
+        function cancelPlanEdit() {
+            renderSalaryViewFlow();
+        }
+
+        function updatePeriod() {
+            const m = document.getElementById('selPeriodMonth').value;
+            const y = document.getElementById('selPeriodYear').value;
+            appState.activePeriod = `${y}-${m}`;
+            calViewYear = parseInt(y);
+            calViewMonth = parseInt(m);
+            saveState();
+        }
+
+        function openModalExpense(prefillDate = null) {
+            document.getElementById('formTx').reset();
+            document.getElementById('txId').value = '';
+            document.getElementById('modalTxTitle').innerText = 'Tambah Transaksi Baru';
+            document.getElementById('txDate').value = prefillDate || getDefaultPeriodDate();
+            
+            const groupTxType = document.getElementById('groupTxType');
+            if (groupTxType) groupTxType.style.display = 'block';
+            setTxTypeCapsule('expense');
+
+            openModal('modalTx');
+        }
+
+        function openModalIncomeFromSalary() {
+            document.getElementById('formTx').reset();
+            document.getElementById('txId').value = '';
+            document.getElementById('modalTxTitle').innerText = 'Tambah Pemasukan Baru';
+            document.getElementById('txDate').value = getDefaultPeriodDate();
+            
+            const groupTxType = document.getElementById('groupTxType');
+            if (groupTxType) groupTxType.style.display = 'none';
+            setTxTypeCapsule('income');
+
+            openModal('modalTx');
+        }
+
+        function setTxTypeCapsule(type) {
+            const hiddenEl = document.getElementById('txType');
+            if (hiddenEl) hiddenEl.value = type;
+
+            const btns = document.querySelectorAll('#capsuleTxType .capsule-btn');
+            btns.forEach(btn => {
+                btn.classList.remove('active', 'active-expense', 'active-income');
+                if (btn.getAttribute('data-val') === type) {
+                    btn.classList.add(type === 'income' ? 'active-income' : 'active-expense');
+                }
+            });
+
+            populateCategories(type);
+        }
+
+        function setAllocTypeCapsule(type) {
+            const hiddenEl = document.getElementById('allocType');
+            if (hiddenEl) hiddenEl.value = type;
+
+            const btns = document.querySelectorAll('#capsuleAllocType .capsule-btn');
+            btns.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-val') === type) {
+                    btn.classList.add('active');
+                }
+            });
+
+            updateAllocValInputMode();
+        }
+
+        function populateCategories(type) {
+            const sel = document.getElementById('txCategory');
+            if (!sel) return;
+            sel.innerHTML = '';
+            const cats = type === 'income' ? CATEGORIES_INCOME : CATEGORIES_EXPENSE;
+            cats.forEach(c => {
+                sel.innerHTML += `<option value="${c}">${c}</option>`;
+            });
+
+            const needGroup = document.getElementById('groupNeedWant');
+            if (needGroup) {
+                needGroup.style.display = type === 'income' ? 'none' : 'block';
+            }
+        }
+
+        function handleSaveTx(e) {
+            e.preventDefault();
+            const id = document.getElementById('txId').value || Date.now().toString();
+            const type = document.getElementById('txType').value;
+            const name = document.getElementById('txName').value.trim();
+            const amount = parseRp(document.getElementById('txAmount').value);
+            const date = document.getElementById('txDate').value || getTodayStr();
+            const category = document.getElementById('txCategory').value;
+            const needType = document.getElementById('txNeedType').value;
+
+            if (!name || amount <= 0) {
+                Swal.fire('Error', 'Nama dan nominal transaksi harus diisi dengan benar', 'error');
+                return;
+            }
+
+            const tx = {
+                id,
+                type,
+                name,
+                amount,
+                date,
+                category,
+                needType: type === 'income' ? 'need' : needType,
+                period: date.substring(0, 7)
+            };
+
+            const existingIdx = appState.transactions.findIndex(t => t.id === id);
+            if (existingIdx >= 0) {
+                appState.transactions[existingIdx] = tx;
+            } else {
+                appState.transactions.push(tx);
+            }
+
+            if (type === 'income') {
+                syncAllocationsWithTabs();
+            }
+
+            closeModal('modalTx');
+            saveState();
+            Swal.fire('Berhasil', type === 'income' ? 'Pemasukan berhasil ditambahkan' : 'Transaksi berhasil disimpan', 'success');
+        }
 
         function createCleanState() {
             const today = getTodayStr();
@@ -1887,7 +2677,13 @@
             const ed = String(endObj.getDate()).padStart(2, '0');
 
             return {
-                settings: { name: 'Pengguna', currency: 'Rp' },
+                settings: { 
+                    currency: 'Rp',
+                    appName: 'GajiKu Master',
+                    appLogo: '',
+                    lottieUrl: DEFAULT_LOTTIE_URL,
+                    darkMode: false
+                },
                 activePeriod: today.substring(0, 7),
                 isSalaryPlanCreated: false,
                 closedPeriods: {},
@@ -1895,6 +2691,7 @@
                 salaryStartDate: today,
                 salaryEndDate: `${ey}-${em}-${ed}`,
                 allocations: [],
+                completedAllocations: {},
                 snack: { monthlyBudget: 0, logs: {}, dailyDetails: {}, finalized: {} },
                 parking: { budget: 0, logs: [] },
                 fuel: { budget: 0, logs: [] },
@@ -1917,7 +2714,14 @@
         function loadState() {
             const raw = localStorage.getItem('psfm_app_data_v11');
             if (!raw) return createCleanState();
-            try { return JSON.parse(raw); } catch (e) { return createCleanState(); }
+            try { 
+                const data = JSON.parse(raw);
+                if (!data.settings) data.settings = {};
+                if (!data.settings.appName) data.settings.appName = 'GajiKu Master';
+                if (!data.settings.lottieUrl) data.settings.lottieUrl = DEFAULT_LOTTIE_URL;
+                if (!data.completedAllocations) data.completedAllocations = {};
+                return data;
+            } catch (e) { return createCleanState(); }
         }
 
         function saveState() {
@@ -1999,26 +2803,171 @@
             return `${appState.activePeriod}-01`;
         }
 
+        function initSalaryRangePicker() {
+            const el = document.getElementById('txtSalaryPeriodRange');
+            if (!el || typeof flatpickr === 'undefined') return;
+
+            salaryRangePicker = flatpickr(el, {
+                mode: 'range',
+                dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'd M Y',
+                locale: (typeof flatpickr !== 'undefined' && flatpickr.l10ns && flatpickr.l10ns.id) ? flatpickr.l10ns.id : 'default',
+                defaultDate: [
+                    appState.salaryStartDate || getTodayStr(),
+                    appState.salaryEndDate || getTodayStr()
+                ]
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            if (appState.activePeriod) {
+                const [y, m] = appState.activePeriod.split('-').map(Number);
+                calViewYear = y || new Date().getFullYear();
+                calViewMonth = m || (new Date().getMonth() + 1);
+            }
             initEvents();
             initSalaryRangePicker();
             initCharts();
+            initSnackSwipeToSave();
             renderAll();
         });
 
-        function initSalaryRangePicker() {
-            salaryRangePicker = flatpickr("#txtSalaryPeriodRange", {
-                mode: "range",
-                dateFormat: "Y-m-d",
-                altInput: true,
-                altFormat: "j M Y",
-                locale: "id",
-                defaultDate: [appState.salaryStartDate || '2026-09-30', appState.salaryEndDate || '2026-10-29']
+        function initSnackSwipeToSave() {
+            const container = document.getElementById('snackSwipeSaveContainer');
+            const handle = document.getElementById('snackSwipeSaveHandle');
+            const fill = document.getElementById('snackSwipeSaveFill');
+            const text = document.getElementById('snackSwipeSaveText');
+            if (!container || !handle) return;
+
+            let isDragging = false;
+            let startX = 0;
+            let currentX = 0;
+            let maxDrag = 0;
+
+            function getX(e) {
+                return e.touches ? e.touches[0].clientX : e.clientX;
+            }
+
+            function startDrag(e) {
+                isDragging = true;
+                startX = getX(e);
+                maxDrag = container.clientWidth - handle.clientWidth - 6;
+                handle.style.transition = 'none';
+                fill.style.transition = 'none';
+            }
+
+            function moveDrag(e) {
+                if (!isDragging) return;
+                const x = getX(e);
+                let diff = x - startX;
+                if (diff < 0) diff = 0;
+                if (diff > maxDrag) diff = maxDrag;
+
+                currentX = diff;
+                handle.style.left = (diff + 3) + 'px';
+                fill.style.width = (diff + 20) + 'px';
+                const opacity = 1 - (diff / (maxDrag || 1));
+                text.style.opacity = Math.max(0, opacity).toString();
+            }
+
+            function endDrag() {
+                if (!isDragging) return;
+                isDragging = false;
+                handle.style.transition = 'all 0.25s ease';
+                fill.style.transition = 'all 0.25s ease';
+
+                if (currentX >= maxDrag * 0.75) {
+                    handle.style.left = (maxDrag + 3) + 'px';
+                    fill.style.width = '100%';
+                    handle.style.background = 'var(--success)';
+                    document.getElementById('snackSwipeHandleIcon').className = 'fa-solid fa-check';
+                    
+                    setTimeout(() => {
+                        const hiddenBtn = document.getElementById('btnHiddenSubmitSnackItem');
+                        if (hiddenBtn) hiddenBtn.click();
+                        resetSwipeHandle();
+                    }, 180);
+                } else {
+                    resetSwipeHandle();
+                }
+            }
+
+            function resetSwipeHandle() {
+                handle.style.left = '3px';
+                fill.style.width = '0px';
+                text.style.opacity = '1';
+                handle.style.background = 'var(--primary)';
+                document.getElementById('snackSwipeHandleIcon').className = 'fa-solid fa-arrow-right';
+                currentX = 0;
+            }
+
+            handle.addEventListener('mousedown', startDrag);
+            window.addEventListener('mousemove', moveDrag);
+            window.addEventListener('mouseup', endDrag);
+
+            handle.addEventListener('touchstart', startDrag, { passive: true });
+            window.addEventListener('touchmove', moveDrag, { passive: true });
+            window.addEventListener('touchend', endDrag);
+
+            container.addEventListener('click', (e) => {
+                if (e.target === handle || handle.contains(e.target)) return;
+                const hiddenBtn = document.getElementById('btnHiddenSubmitSnackItem');
+                if (hiddenBtn) hiddenBtn.click();
             });
+        }
+
+        function resetSnackItemForm() {
+            document.getElementById('snackItemId').value = '';
+            document.getElementById('snackItemDesc').value = '';
+            document.getElementById('snackItemAmt').value = '';
+            document.getElementById('lblSnackFormTitle').innerHTML = `<i class="fa-solid fa-plus-circle" style="color:var(--primary);"></i> Tambah Item Pengeluaran`;
+            document.getElementById('btnCancelSnackItem').style.display = 'none';
+            const swipeText = document.getElementById('snackSwipeSaveText');
+            if (swipeText) swipeText.innerHTML = `<i class="fa-solid fa-angles-right"></i> Geser ke kanan untuk menyimpan`;
+        }
+
+        function editSnackItem(itemId) {
+            const dateStr = currentActiveSnackDate;
+            const items = appState.snack.dailyDetails[dateStr] || [];
+            const item = items.find(it => it.id === itemId);
+            if (!item) return;
+
+            document.getElementById('snackItemId').value = item.id;
+            document.getElementById('snackItemDesc').value = item.desc;
+            document.getElementById('snackItemAmt').value = formatRp(item.amount);
+            document.getElementById('lblSnackFormTitle').innerHTML = `<i class="fa-solid fa-pen-to-square" style="color:var(--primary);"></i> Edit Item Pengeluaran`;
+            document.getElementById('btnCancelSnackItem').style.display = 'inline-flex';
+            const swipeText = document.getElementById('snackSwipeSaveText');
+            if (swipeText) swipeText.innerHTML = `<i class="fa-solid fa-angles-right"></i> Geser ke kanan untuk memperbarui`;
         }
 
         function triggerSaveSalary() {
             document.getElementById('btnSaveSalary').click();
+        }
+
+        function formatNumericDotsOnly(raw) {
+            const digits = raw.toString().replace(/[^0-9]/g, '');
+            if (!digits) return '';
+            return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function updateAllocValInputMode() {
+            const allocType = document.getElementById('allocType').value;
+            const allocValInput = document.getElementById('allocVal');
+            if (!allocValInput) return;
+
+            if (allocType === 'fixed') {
+                allocValInput.classList.add('currency-input');
+                allocValInput.placeholder = 'Rp0';
+                const num = parseRp(allocValInput.value);
+                allocValInput.value = num ? formatRp(num) : '';
+            } else {
+                allocValInput.classList.remove('currency-input');
+                allocValInput.placeholder = '10';
+                const num = parseFloat(allocValInput.value.toString().replace(/[^0-9.]/g, '')) || '';
+                allocValInput.value = num;
+            }
         }
 
         function initEvents() {
@@ -2040,13 +2989,6 @@
                 });
             }
 
-            const btnDark = document.getElementById('btnToggleDark');
-            if (btnDark) {
-                btnDark.addEventListener('click', () => {
-                    document.body.classList.toggle('dark-mode');
-                });
-            }
-
             const overlay = document.getElementById('sidebarOverlay');
             if (overlay) {
                 overlay.addEventListener('click', () => {
@@ -2055,14 +2997,79 @@
                 });
             }
 
+            const btnToggleSystem = document.getElementById('btnToggleSystemSettings');
+            if (btnToggleSystem) {
+                btnToggleSystem.addEventListener('click', () => {
+                    const content = document.getElementById('contentSystemSettings');
+                    const chevron = document.getElementById('iconChevronSystem');
+                    if (content) content.classList.toggle('open');
+                    if (chevron) chevron.classList.toggle('open');
+                });
+            }
+
+            const themeSwitch = document.getElementById('toggleThemeSwitch');
+            if (themeSwitch) {
+                themeSwitch.addEventListener('change', (e) => {
+                    appState.settings.darkMode = e.target.checked;
+                    applyThemeMode(e.target.checked);
+                    saveState();
+                });
+            }
+
+            const formSystem = document.getElementById('formSystemSettings');
+            if (formSystem) {
+                formSystem.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    appState.settings.appName = document.getElementById('txtAppName').value.trim() || 'GajiKu Master';
+                    saveState();
+                    Swal.fire('Berhasil', 'Pengaturan sistem berhasil disimpan', 'success');
+                });
+            }
+
+            const btnRemoveLogo = document.getElementById('btnRemoveCustomLogo');
+            if (btnRemoveLogo) {
+                btnRemoveLogo.addEventListener('click', () => {
+                    appState.settings.appLogo = '';
+                    appState.settings.lottieUrl = DEFAULT_LOTTIE_URL;
+                    const fileInput = document.getElementById('fileAppLogo');
+                    if (fileInput) fileInput.value = '';
+                    saveState();
+                    Swal.fire('Berhasil', 'Logo kustom dihapus dan dikembalikan ke logo standar!', 'success');
+                });
+            }
+
+            const fileLogo = document.getElementById('fileAppLogo');
+            if (fileLogo) {
+                fileLogo.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (evt) => {
+                            appState.settings.appLogo = evt.target.result;
+                            saveState();
+                            Swal.fire('Berhasil', 'Logo aplikasi berhasil diperbarui', 'success');
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+
             document.getElementById('selPeriodMonth').addEventListener('change', updatePeriod);
             document.getElementById('selPeriodYear').addEventListener('change', updatePeriod);
 
-            document.querySelectorAll('.currency-input').forEach(input => {
-                input.addEventListener('input', (e) => {
-                    const val = parseRp(e.target.value);
-                    e.target.value = val ? formatRp(val) : '';
-                });
+            // Global input listener untuk pemformatan titik otomatis merata & menjaga input numerik
+            document.addEventListener('input', (e) => {
+                const target = e.target;
+                if (!target) return;
+
+                if (target.classList && target.classList.contains('currency-input')) {
+                    const val = parseRp(target.value);
+                    target.value = val ? formatRp(val) : '';
+                } else if (target.classList && target.classList.contains('numeric-dot-input')) {
+                    target.value = formatNumericDotsOnly(target.value);
+                } else if (target.getAttribute('inputmode') === 'numeric' && target.id !== 'allocVal') {
+                    target.value = target.value.replace(/[^0-9]/g, '');
+                }
             });
 
             const btnStart = document.getElementById('btnStartPlan');
@@ -2073,8 +3080,6 @@
             }
 
             document.getElementById('btnSaveSalary').addEventListener('click', () => {
-                const val = parseRp(document.getElementById('txtSalaryInput').value);
-                
                 if (salaryRangePicker && salaryRangePicker.selectedDates.length === 2) {
                     const d1 = salaryRangePicker.selectedDates[0];
                     const d2 = salaryRangePicker.selectedDates[1];
@@ -2090,18 +3095,13 @@
                     appState.salaryEndDate = formatDateStr(d2);
                 }
 
-                appState.salary = val;
                 appState.isSalaryPlanCreated = true;
                 syncAllocationsWithTabs();
                 saveState();
-                Swal.fire('Berhasil', 'Data gaji & alokasi berhasil disimpan untuk periode baru', 'success');
+                Swal.fire('Berhasil', 'Rentang periode berhasil diterapkan', 'success');
             });
 
             document.getElementById('formTx').addEventListener('submit', handleSaveTx);
-
-            document.getElementById('txType').addEventListener('change', (e) => {
-                populateCategories(e.target.value);
-            });
 
             document.getElementById('btnAddAllocItem').addEventListener('click', () => {
                 document.getElementById('allocEditIndex').value = '-1';
@@ -2109,6 +3109,7 @@
                 document.getElementById('btnDeleteAllocModal').style.display = 'none';
                 document.getElementById('formAlloc').reset();
                 document.getElementById('allocNameManualGroup').style.display = 'none';
+                setAllocTypeCapsule('percent');
                 openModal('modalAlloc');
             });
 
@@ -2128,12 +3129,15 @@
                 const selVal = document.getElementById('allocCategorySelect').value;
                 const manualVal = document.getElementById('allocNameManual').value.trim();
                 const categoryName = (selVal === 'Lainnya') ? (manualVal || 'Lainnya') : selVal;
+                const allocType = document.getElementById('allocType').value;
+                const rawVal = document.getElementById('allocVal').value;
+                const parsedVal = allocType === 'fixed' ? parseRp(rawVal) : (parseFloat(rawVal.toString().replace(/[^0-9.]/g, '')) || 0);
 
                 const newItem = {
                     id: editIdx >= 0 ? appState.allocations[editIdx].id : Date.now().toString(),
                     name: categoryName,
-                    type: document.getElementById('allocType').value,
-                    val: parseFloat(document.getElementById('allocVal').value) || 0
+                    type: allocType,
+                    val: parsedVal
                 };
 
                 if (editIdx >= 0) {
@@ -2164,9 +3168,6 @@
             document.getElementById('btnExportJSON').addEventListener('click', exportBackupJSON);
             document.getElementById('fileRestoreJSON').addEventListener('change', restoreBackupJSON);
 
-            document.getElementById('btnDashExportExcel').addEventListener('click', exportToExcel);
-            document.getElementById('btnDashExportPDF').addEventListener('click', exportToPDF);
-
             document.getElementById('txtSearchExpense').addEventListener('input', renderExpenses);
             document.getElementById('selFilterTxType').addEventListener('change', renderExpenses);
             document.getElementById('selFilterExpCat').addEventListener('change', renderExpenses);
@@ -2175,96 +3176,88 @@
             document.getElementById('selReportPeriodFilter').addEventListener('change', renderMonthlyReport);
         }
 
-        function showPlanEditForm() {
-            document.getElementById('salaryInitPlanCard').style.display = 'none';
-            document.getElementById('salaryReadDashboardCard').style.display = 'none';
-            document.getElementById('salaryFormCard').style.display = 'block';
-
-            if (appState.isSalaryPlanCreated || appState.salary > 0) {
-                document.getElementById('btnCancelPlanEdit').style.display = 'inline-flex';
+        function applyThemeMode(isDark) {
+            if (isDark) {
+                document.body.classList.add('dark-mode');
             } else {
-                document.getElementById('btnCancelPlanEdit').style.display = 'none';
+                document.body.classList.remove('dark-mode');
+            }
+            const lbl = document.getElementById('lblThemeStatus');
+            const icon = document.getElementById('themeIcon');
+            if (lbl) lbl.innerText = isDark ? 'Mode Gelap Aktif' : 'Mode Terang Aktif';
+            if (icon) icon.className = isDark ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+        }
+
+        function renderSidebarBrandAndSettings() {
+            const set = appState.settings || {};
+            
+            applyThemeMode(set.darkMode === true);
+            const sw = document.getElementById('toggleThemeSwitch');
+            if (sw) sw.checked = set.darkMode === true;
+
+            const brandContainer = document.getElementById('sidebarBrandContainer');
+            const previewBox = document.getElementById('settingsLogoPreviewBox');
+            const appTitle = set.appName || 'GajiKu Master';
+            const activeLottie = set.lottieUrl || DEFAULT_LOTTIE_URL;
+
+            let sidebarLogoHtml = '';
+            let settingsPreviewHtml = '';
+
+            if (set.appLogo) {
+                sidebarLogoHtml = `<img src="${set.appLogo}" alt="Logo" style="width:34px; height:34px; object-fit:cover; border-radius:8px;">`;
+                settingsPreviewHtml = `<img src="${set.appLogo}" alt="Logo" style="width:100%; height:100%; object-fit:cover;">`;
+            } else if (activeLottie) {
+                if (activeLottie.endsWith('.lottie')) {
+                    sidebarLogoHtml = `<dotlottie-player src="${activeLottie}" background="transparent" speed="1" style="width: 36px; height: 36px;" loop autoplay></dotlottie-player>`;
+                    settingsPreviewHtml = `<dotlottie-player src="${activeLottie}" background="transparent" speed="1" style="width: 42px; height: 42px;" loop autoplay></dotlottie-player>`;
+                } else {
+                    sidebarLogoHtml = `<lottie-player src="${activeLottie}" background="transparent" speed="1" style="width: 36px; height: 36px;" loop autoplay></lottie-player>`;
+                    settingsPreviewHtml = `<lottie-player src="${activeLottie}" background="transparent" speed="1" style="width: 42px; height: 42px;" loop autoplay></lottie-player>`;
+                }
+            } else {
+                sidebarLogoHtml = `<i class="fa-solid fa-wallet" style="font-size:1.5rem; color:var(--primary);"></i>`;
+                settingsPreviewHtml = `<i class="fa-solid fa-wallet" style="font-size:1.3rem; color:var(--primary);"></i>`;
+            }
+
+            if (brandContainer) {
+                brandContainer.innerHTML = `
+                    ${sidebarLogoHtml}
+                    <h2 id="sidebarAppTitle">${appTitle}</h2>
+                `;
+            }
+
+            if (previewBox) {
+                previewBox.innerHTML = settingsPreviewHtml;
+            }
+
+            const txtAppName = document.getElementById('txtAppName');
+            if (txtAppName) txtAppName.value = appTitle;
+
+            const lblLogoStatus = document.getElementById('lblCustomLogoStatus');
+            const btnRemoveLogo = document.getElementById('btnRemoveCustomLogo');
+
+            if (set.appLogo) {
+                if (lblLogoStatus) {
+                    lblLogoStatus.innerHTML = `<span style="color:var(--success); font-weight:600;"><i class="fa-solid fa-circle-check"></i> Logo kustom aktif</span>`;
+                }
+                if (btnRemoveLogo) {
+                    btnRemoveLogo.style.display = 'inline-flex';
+                }
+            } else {
+                if (lblLogoStatus) {
+                    lblLogoStatus.innerHTML = `<span style="color:var(--text-muted); font-weight:600;"><i class="fa-solid fa-sparkles" style="color:var(--primary);"></i> Logo animasi standar</span>`;
+                }
+                if (btnRemoveLogo) {
+                    btnRemoveLogo.style.display = 'none';
+                }
             }
         }
 
-        function cancelPlanEdit() {
-            renderSalaryViewFlow();
-        }
-
-        function updatePeriod() {
-            const m = document.getElementById('selPeriodMonth').value;
-            const y = document.getElementById('selPeriodYear').value;
-            appState.activePeriod = `${y}-${m}`;
-            saveState();
-        }
-
-        function switchView(viewId) {
-            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
-            document.querySelectorAll('.nav-link, .mobile-nav-item').forEach(link => link.classList.remove('active'));
-
-            const target = document.getElementById(`view-${viewId}`);
-            if (target) target.classList.add('active');
-
-            document.querySelectorAll(`[data-view="${viewId}"]`).forEach(l => l.classList.add('active'));
-            document.getElementById('sidebar').classList.remove('active');
-            document.getElementById('sidebarOverlay').classList.remove('active');
-
-            const fab = document.getElementById('quickFab');
-            if (fab) {
-                fab.style.display = (viewId === 'expenses') ? 'flex' : 'none';
-            }
-
-            if (viewId === 'monthly_report') {
-                renderMonthlyReport();
-            }
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function openModal(id) { document.getElementById(id).classList.add('active'); }
-        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-
-        function populateCategories(type) {
-            const sel = document.getElementById('txCategory');
-            sel.innerHTML = '';
-            const list = type === 'income' ? CATEGORIES_INCOME : CATEGORIES_EXPENSE;
-            list.forEach(c => {
-                sel.innerHTML += `<option value="${c}">${c}</option>`;
-            });
-            document.getElementById('groupNeedWant').style.display = type === 'expense' ? 'block' : 'none';
-        }
-
-        function openModalExpense() {
-            document.getElementById('formTx').reset();
-            document.getElementById('txId').value = '';
-            document.getElementById('txType').value = 'expense';
-            document.getElementById('modalTxTitle').innerText = 'Tambah Transaksi';
-            populateCategories('expense');
-            document.getElementById('txDate').value = getDefaultPeriodDate();
-            openModal('modalTx');
-        }
-
-        function handleSaveTx(e) {
-            e.preventDefault();
-            const id = document.getElementById('txId').value || Date.now().toString();
-            const tx = {
-                id,
-                type: document.getElementById('txType').value,
-                name: document.getElementById('txName').value,
-                amount: parseRp(document.getElementById('txAmount').value),
-                date: document.getElementById('txDate').value,
-                category: document.getElementById('txCategory').value,
-                needType: document.getElementById('txNeedType').value,
-                period: document.getElementById('txDate').value.substring(0, 7)
-            };
-
-            const idx = appState.transactions.findIndex(t => t.id === id);
-            if (idx >= 0) appState.transactions[idx] = tx;
-            else appState.transactions.push(tx);
-
-            closeModal('modalTx');
-            saveState();
-            Swal.fire('Berhasil', 'Transaksi telah disimpan', 'success');
+        function getTotalMonthlyIncome() {
+            const periodTxs = getPeriodTx();
+            const incomeTxs = periodTxs.filter(t => t.type === 'income');
+            const extraIncomeTotal = incomeTxs.reduce((a, b) => a + b.amount, 0);
+            return (appState.salary || 0) + extraIncomeTotal;
         }
 
         function renderAll() {
@@ -2279,13 +3272,14 @@
                     if (selY) selY.value = y;
                 }
             }
-
-            document.getElementById('txtSalaryInput').value = formatRp(appState.salary);
             
             if (salaryRangePicker) {
                 salaryRangePicker.setDate([appState.salaryStartDate || '2026-09-30', appState.salaryEndDate || '2026-10-29']);
             }
 
+            fetchNationalHolidays(calViewYear);
+
+            renderSidebarBrandAndSettings();
             renderDashboard();
             renderSalaryViewFlow();
             renderSalaryAllocations();
@@ -2307,7 +3301,12 @@
             const formCard = document.getElementById('salaryFormCard');
             const dashCard = document.getElementById('salaryReadDashboardCard');
 
-            const hasPlan = appState.isSalaryPlanCreated || appState.salary > 0;
+            const periodTxs = getPeriodTx();
+            const incomeTxs = periodTxs.filter(t => t.type === 'income');
+            const extraIncomeTotal = incomeTxs.reduce((a, b) => a + b.amount, 0);
+            const totalMonthlyMoney = (appState.salary || 0) + extraIncomeTotal;
+
+            const hasPlan = appState.isSalaryPlanCreated || totalMonthlyMoney > 0;
 
             if (!hasPlan) {
                 initCard.style.display = 'block';
@@ -2318,18 +3317,11 @@
                 formCard.style.display = 'none';
                 dashCard.style.display = 'block';
 
-                const periodTxs = getPeriodTx();
-                const incomeTxs = periodTxs.filter(t => t.type === 'income');
-                const extraIncomeTotal = incomeTxs.reduce((a, b) => a + b.amount, 0);
-                const totalMonthlyMoney = appState.salary + extraIncomeTotal;
-
                 document.getElementById('salaryDashTotalVal').innerText = formatRp(totalMonthlyMoney);
-                document.getElementById('salaryDashBaseVal').innerText = formatRp(appState.salary);
-                document.getElementById('salaryDashExtraVal').innerText = `+${formatRp(extraIncomeTotal)}`;
 
                 const dtStart = appState.salaryStartDate ? formatDateFull(appState.salaryStartDate) : '--';
                 const dtEnd = appState.salaryEndDate ? formatDateFull(appState.salaryEndDate) : '--';
-                document.getElementById('salaryDashRangeBadge').innerHTML = `<i class="fa-regular fa-calendar-days" style="margin-right:4px;"></i> ${dtStart} s/d ${dtEnd}`;
+                document.getElementById('salaryDashRangeBadge').innerHTML = `<i class="fa-regular fa-calendar-days" style="margin-right:4px;"></i> ${dtStart} S/D ${dtEnd}`;
 
                 renderIncomeBreakdownBar(incomeTxs, totalMonthlyMoney);
             }
@@ -2350,9 +3342,10 @@
                 return;
             }
 
-            const sourcesMap = {
-                'Gaji Utama': appState.salary
-            };
+            const sourcesMap = {};
+            if (appState.salary > 0) {
+                sourcesMap['Gaji Utama'] = appState.salary;
+            }
 
             incomeTxs.forEach(t => {
                 const cat = t.category || 'Lainnya';
@@ -2360,7 +3353,7 @@
             });
 
             const keys = Object.keys(sourcesMap);
-            countLbl.innerText = `${keys.length} Sumber Pemasukan`;
+            countLbl.innerText = `${keys.length} Sumber`;
 
             keys.forEach((key, idx) => {
                 const amt = sourcesMap[key];
@@ -2397,26 +3390,141 @@
             return `${prevY}-${String(prevM).padStart(2, '0')}`;
         }
 
+        function calculateTotalRemainingBudget() {
+            let totalRem = 0;
+            const periodTxs = getPeriodTx();
+            const totalMonthlyMoney = getTotalMonthlyIncome();
+
+            const snackBudget = (appState.snack && appState.snack.monthlyBudget) ? appState.snack.monthlyBudget : 0;
+            let snackSpent = 0;
+            if (appState.snack && appState.snack.logs) {
+                Object.entries(appState.snack.logs).forEach(([dateStr, val]) => {
+                    if (isDateInActivePeriod(dateStr)) {
+                        snackSpent += (parseFloat(val) || 0);
+                    }
+                });
+            }
+            totalRem += Math.max(0, snackBudget - snackSpent);
+
+            const parkBudget = (appState.parking && appState.parking.budget) ? appState.parking.budget : 0;
+            const parkSpent = (appState.parking && appState.parking.logs)
+                ? appState.parking.logs.filter(l => isDateInActivePeriod(l.date)).reduce((a, b) => a + (b.amount || 0), 0)
+                : 0;
+            totalRem += Math.max(0, parkBudget - parkSpent);
+
+            const fuelBudget = (appState.fuel && appState.fuel.budget) ? appState.fuel.budget : 0;
+            const fuelSpent = (appState.fuel && appState.fuel.logs)
+                ? appState.fuel.logs.filter(l => isDateInActivePeriod(l.date)).reduce((a, b) => a + (b.amount || 0), 0)
+                : 0;
+            totalRem += Math.max(0, fuelBudget - fuelSpent);
+
+            const sharingBudget = (appState.sharing && appState.sharing.budget) ? appState.sharing.budget : 0;
+            const sharingSpent = (appState.sharing && appState.sharing.logs)
+                ? appState.sharing.logs.filter(l => isDateInActivePeriod(l.date)).reduce((a, b) => a + (b.amount || 0), 0)
+                : 0;
+            totalRem += Math.max(0, sharingBudget - sharingSpent);
+
+            const zakatBudget = (appState.zakat && appState.zakat.budget) ? appState.zakat.budget : 0;
+            const zakatSpent = (appState.zakat && appState.zakat.logs)
+                ? appState.zakat.logs.filter(l => isDateInActivePeriod(l.date)).reduce((a, b) => a + (b.amount || 0), 0)
+                : 0;
+            totalRem += Math.max(0, zakatBudget - zakatSpent);
+
+            // Kecualikan Uang Simpanan (Tabungan & Dana Darurat) serta kategori khusus
+            const excludedFromRemainingBudget = [
+                'Uang Jajan', 'Jajan',
+                'Parkir',
+                'Bensin',
+                'Berbagi & Sedekah', 'Sedekah',
+                'Zakat',
+                'Tabungan',
+                'Dana Darurat',
+                'Uang Simpanan',
+                'Simpanan'
+            ];
+
+            (appState.allocations || []).forEach(item => {
+                if (excludedFromRemainingBudget.includes(item.name)) return;
+                const budgetAmt = item.type === 'percent' ? (totalMonthlyMoney * item.val) / 100 : item.val;
+                const spentAmt = periodTxs
+                    .filter(t => t.type === 'expense' && t.category === item.name)
+                    .reduce((sum, t) => sum + (t.amount || 0), 0);
+                totalRem += Math.max(0, budgetAmt - spentAmt);
+            });
+
+            return totalRem;
+        }
+
+        function calculateMonthlySavingsByPeriod(periodStr, periodIncomeTotal) {
+            const isClosed = appState.closedPeriods && appState.closedPeriods[periodStr];
+            const allocList = isClosed ? (isClosed.allocations || []) : (appState.allocations || []);
+
+            const savAlloc = allocList.find(a => a.name === 'Tabungan');
+            const efAlloc = allocList.find(a => a.name === 'Dana Darurat');
+
+            const savAdded = savAlloc
+                ? (savAlloc.type === 'percent' ? (periodIncomeTotal * savAlloc.val) / 100 : savAlloc.val)
+                : 0;
+            const efAdded = efAlloc
+                ? (efAlloc.type === 'percent' ? (periodIncomeTotal * efAlloc.val) / 100 : efAlloc.val)
+                : 0;
+
+            let savWithdrawn = 0;
+            if (appState.savings) {
+                appState.savings.forEach(s => {
+                    if (s.history) {
+                        savWithdrawn += s.history
+                            .filter(h => h.date && h.date.startsWith(periodStr))
+                            .reduce((sum, h) => sum + (h.amount || 0), 0);
+                    }
+                });
+            }
+
+            let efWithdrawn = 0;
+            if (appState.emergencyFund && appState.emergencyFund.history) {
+                efWithdrawn += appState.emergencyFund.history
+                    .filter(h => h.date && h.date.startsWith(periodStr))
+                    .reduce((sum, h) => sum + (h.amount || 0), 0);
+            }
+
+            const total = (savAdded - savWithdrawn) + (efAdded - efWithdrawn);
+            return {
+                savings: savAdded - savWithdrawn,
+                emergencyFund: efAdded - efWithdrawn,
+                total
+            };
+        }
+
         function renderDashboard() {
             const txs = getPeriodTx();
             const inc = txs.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
             const exp = txs.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
-            const totalInc = appState.salary + inc;
-            const rem = totalInc - exp;
-
-            document.getElementById('dashTotalSalary').innerText = formatRp(appState.salary);
-            document.getElementById('dashTotalIncome').innerText = formatRp(totalInc);
-            document.getElementById('dashTotalExpense').innerText = formatRp(exp);
-            document.getElementById('dashRemaining').innerText = formatRp(rem);
+            const totalInc = (appState.salary || 0) + inc;
 
             const prevPeriod = getPrevPeriodStr(appState.activePeriod);
-            const prevTxs = appState.transactions.filter(t => t.period === prevPeriod);
+            const prevClosed = appState.closedPeriods && appState.closedPeriods[prevPeriod];
+            const prevTxs = prevClosed
+                ? (prevClosed.transactions || [])
+                : appState.transactions.filter(t => t.period === prevPeriod);
             const prevIncTx = prevTxs.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
-            const prevTotalInc = appState.salary + prevIncTx;
-            const prevExp = prevTxs.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+            const prevTotalInc = prevClosed
+                ? (prevClosed.totalIncome || 0)
+                : ((prevTxs.length > 0 ? (appState.salary || 0) : 0) + prevIncTx);
+            const prevExp = prevClosed
+                ? (prevClosed.totalExpense || 0)
+                : prevTxs.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+
+            const remainingBudget = calculateTotalRemainingBudget();
+            const curSavingsData = calculateMonthlySavingsByPeriod(appState.activePeriod, totalInc);
+            const prevSavingsData = calculateMonthlySavingsByPeriod(prevPeriod, prevTotalInc);
+
+            document.getElementById('dashTotalIncome').innerText = formatRp(totalInc);
+            document.getElementById('dashTotalExpense').innerText = formatRp(exp);
+            document.getElementById('dashRemainingBudget').innerText = formatRp(remainingBudget);
+            document.getElementById('dashTotalSavings').innerText = formatRp(curSavingsData.total);
 
             let incSubHtml = '';
-            if (prevTotalInc > 0 && prevTxs.length > 0) {
+            if (prevTotalInc > 0 && (prevTxs.length > 0 || prevClosed)) {
                 const pctInc = Math.round(((totalInc - prevTotalInc) / prevTotalInc) * 100);
                 if (pctInc >= 0) {
                     incSubHtml = `<span style="color:var(--success); font-weight:700;"><i class="fa-solid fa-arrow-trend-up"></i> ${pctInc}% lebih tinggi</span> dari bulan lalu`;
@@ -2442,7 +3550,31 @@
                 expSubHtml = `<span style="color:var(--text-muted);"><i class="fa-solid fa-info-circle"></i> Data bulan lalu belum ada</span>`;
             }
             document.getElementById('dashExpenseRatio').innerHTML = expSubHtml;
-            document.getElementById('dashSalarySub').innerText = `${formatDateFull(appState.salaryStartDate)} s/d ${formatDateFull(appState.salaryEndDate)}`;
+
+            const remBudgetSubEl = document.getElementById('dashRemainingBudgetSub');
+            if (remBudgetSubEl) {
+                remBudgetSubEl.innerText = remainingBudget > 0
+                    ? `Belum terpakai (di luar simpanan)`
+                    : `Seluruh anggaran telah terpakai`;
+            }
+
+            let savSubHtml = '';
+            if (prevSavingsData.total > 0) {
+                const pctSav = Math.round(((curSavingsData.total - prevSavingsData.total) / prevSavingsData.total) * 100);
+                if (pctSav > 0) {
+                    savSubHtml = `<span style="color:var(--success); font-weight:700;"><i class="fa-solid fa-arrow-trend-up"></i> ${pctSav}% lebih banyak</span> dari bulan lalu`;
+                } else if (pctSav < 0) {
+                    savSubHtml = `<span style="color:var(--danger); font-weight:700;"><i class="fa-solid fa-arrow-trend-down"></i> ${Math.abs(pctSav)}% lebih sedikit</span> dari bulan lalu`;
+                } else {
+                    savSubHtml = `<span style="color:var(--text-muted); font-weight:700;"><i class="fa-solid fa-minus"></i> Sama dengan</span> bulan lalu`;
+                }
+            } else {
+                savSubHtml = `<span style="color:var(--text-muted);"><i class="fa-solid fa-info-circle"></i> Data bulan lalu belum ada</span>`;
+            }
+            const savSubEl = document.getElementById('dashSavingsSub');
+            if (savSubEl) {
+                savSubEl.innerHTML = savSubHtml;
+            }
 
             const todayStr = getTodayStr();
             const todayTxs = appState.transactions.filter(t => t.date === todayStr);
@@ -2468,45 +3600,224 @@
             }
         }
 
+        function changeCalMonth(offset) {
+            calViewMonth += offset;
+            if (calViewMonth > 12) {
+                calViewMonth = 1;
+                calViewYear += 1;
+            } else if (calViewMonth < 1) {
+                calViewMonth = 12;
+                calViewYear -= 1;
+            }
+            fetchNationalHolidays(calViewYear);
+            renderRealCalendar();
+        }
+
+        function resetCalToToday() {
+            const now = new Date();
+            calViewYear = now.getFullYear();
+            calViewMonth = now.getMonth() + 1;
+            fetchNationalHolidays(calViewYear);
+            renderRealCalendar();
+        }
+
+        function showDayTxModal(dateStr) {
+            const expenseTxs = appState.transactions.filter(t => t.date === dateStr && t.type === 'expense');
+            const holidayName = nationalHolidaysCache[dateStr] || '';
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const [y, m, d] = dateStr.split('-');
+            const formattedDisplay = `${parseInt(d)} ${monthNames[parseInt(m) - 1]} ${y}`;
+
+            let holidayHtml = '';
+            if (holidayName) {
+                holidayHtml = `
+                    <div style="background:rgba(239, 68, 68, 0.1); border:1px solid rgba(239, 68, 68, 0.3); color:var(--danger); border-radius:8px; padding:0.65rem 0.85rem; margin-bottom:0.85rem; font-size:0.825rem; font-weight:700; display:flex; align-items:center; gap:8px; text-align:left;">
+                        <i class="fa-solid fa-calendar-day" style="font-size:1rem;"></i>
+                        <span>${holidayName}</span>
+                    </div>
+                `;
+            }
+
+            let listHtml = '';
+            if (expenseTxs.length === 0) {
+                listHtml = `<p style="font-size:0.875rem; color:var(--text-muted); margin: 0.75rem 0;">Tidak ada catatan pengeluaran pada tanggal ini.</p>`;
+            } else {
+                const totalExpenseDay = expenseTxs.reduce((a, b) => a + (b.amount || 0), 0);
+                listHtml = `<div style="max-height:240px; overflow-y:auto; text-align:left; margin:0.75rem 0; border:1px solid var(--border); border-radius:8px; padding:0.5rem;">`;
+                expenseTxs.forEach(t => {
+                    listHtml += `
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.45rem 0.5rem; border-bottom:1px solid var(--border); font-size:0.85rem;">
+                            <div>
+                                <strong>${t.name}</strong>
+                                <span style="display:block; font-size:0.725rem; color:var(--text-muted);">${t.category}</span>
+                            </div>
+                            <span style="color:var(--danger); font-weight:700;">-${formatRp(t.amount)}</span>
+                        </div>
+                    `;
+                });
+                listHtml += `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.55rem 0.5rem 0.25rem; font-size:0.85rem; font-weight:700;">
+                        <span>Total Pengeluaran</span>
+                        <span style="color:var(--danger);">-${formatRp(totalExpenseDay)}</span>
+                    </div>
+                </div>`;
+            }
+
+            Swal.fire({
+                title: `Tanggal ${formattedDisplay}`,
+                html: holidayHtml + listHtml,
+                showConfirmButton: true,
+                confirmButtonText: 'Tutup',
+                confirmButtonColor: 'var(--primary)'
+            });
+        }
+
+        function renderRealCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const monthLabel = document.getElementById('calCurrentMonthLabel');
+            if (!grid) return;
+            
+            grid.innerHTML = '';
+
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            if (monthLabel) {
+                monthLabel.innerText = `${monthNames[calViewMonth - 1]} ${calViewYear}`;
+            }
+
+            const days = ['Ahd', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            days.forEach(d => grid.innerHTML += `<div class="cal-day-head">${d}</div>`);
+
+            const firstDayIndex = new Date(calViewYear, calViewMonth - 1, 1).getDay();
+            const totalDays = new Date(calViewYear, calViewMonth, 0).getDate();
+
+            for (let pad = 0; pad < firstDayIndex; pad++) {
+                grid.innerHTML += `<div class="cal-day-cell empty"></div>`;
+            }
+
+            const todayStr = getTodayStr();
+            const curMonthStr = String(calViewMonth).padStart(2, '0');
+
+            for (let i = 1; i <= totalDays; i++) {
+                const dayStr = i < 10 ? `0${i}` : `${i}`;
+                const dateStr = `${calViewYear}-${curMonthStr}-${dayStr}`;
+                const dayTxs = appState.transactions.filter(t => t.date === dateStr);
+                const holidayName = nationalHolidaysCache[dateStr] || '';
+
+                const hasIncome = dayTxs.some(t => t.type === 'income');
+                const hasExpense = dayTxs.some(t => t.type === 'expense');
+                const isHoliday = Boolean(holidayName);
+
+                const isToday = (dateStr === todayStr);
+                const dayOfWeek = new Date(calViewYear, calViewMonth - 1, i).getDay();
+                const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+
+                let dotsHtml = '';
+                if (hasIncome || hasExpense || isHoliday) {
+                    dotsHtml = `<div class="cal-dots-wrap">`;
+                    if (isHoliday) dotsHtml += `<span class="cal-dot holiday" title="${holidayName}"></span>`;
+                    if (hasIncome) dotsHtml += `<span class="cal-dot income" title="Ada Pemasukan"></span>`;
+                    if (hasExpense) dotsHtml += `<span class="cal-dot expense" title="Ada Pengeluaran"></span>`;
+                    dotsHtml += `</div>`;
+                }
+
+                grid.innerHTML += `
+                    <div class="cal-day-cell ${isToday ? 'is-today' : ''} ${isWeekend ? 'is-weekend' : ''} ${isHoliday ? 'is-holiday' : ''}" title="${holidayName}" onclick="showDayTxModal('${dateStr}')">
+                        <span class="cal-date-num">${i}</span>
+                        ${dotsHtml}
+                    </div>
+                `;
+            }
+        }
+
+        function getAllocCompletionKey(allocId) {
+            return `${appState.activePeriod}_${allocId}`;
+        }
+
+        function isAllocCompletedForActivePeriod(item) {
+            const key = getAllocCompletionKey(item.id);
+            return Boolean(appState.completedAllocations && appState.completedAllocations[key]);
+        }
+
+        function toggleCompleteAlloc(index) {
+            const item = appState.allocations[index];
+            if (!item) return;
+
+            if (!appState.completedAllocations) appState.completedAllocations = {};
+            const key = getAllocCompletionKey(item.id);
+            const currentlyDone = Boolean(appState.completedAllocations[key]);
+
+            if (!currentlyDone) {
+                appState.completedAllocations[key] = true;
+                syncAllocationsWithTabs();
+                saveState();
+                Swal.fire('Selesai', `Alokasi "${item.name}" telah ditandai selesai dan tercatat di Riwayat Transaksi.`, 'success');
+            } else {
+                appState.completedAllocations[key] = false;
+                const txId = `alloc_tx_${item.id}_${appState.activePeriod}`;
+                appState.transactions = appState.transactions.filter(t => t.id !== txId);
+                syncAllocationsWithTabs();
+                saveState();
+                Swal.fire('Dibatalkan', `Status selesai untuk "${item.name}" dibatalkan dan dihapus dari Riwayat Transaksi.`, 'info');
+            }
+        }
+
         function renderSalaryAllocations() {
             const tbody = document.getElementById('tableAllocItems');
             tbody.innerHTML = '';
             let totalAllocNominal = 0;
+            const totalMonthlyMoney = getTotalMonthlyIncome();
 
             appState.allocations.forEach((item, index) => {
-                let nominal = item.type === 'percent' ? (appState.salary * item.val) / 100 : item.val;
+                let nominal = item.type === 'percent' ? (totalMonthlyMoney * item.val) / 100 : item.val;
                 totalAllocNominal += nominal;
+                const isDone = isAllocCompletedForActivePeriod(item);
+
+                const statusBadge = isDone
+                    ? `<span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; background:rgba(16, 185, 129, 0.15); color:var(--success); font-size:0.7rem;" title="Alokasi Selesai"><i class="fa-solid fa-check"></i></span>`
+                    : '';
+
+                const btnDoneHtml = isDone
+                    ? `<button class="btn btn-sm btn-success" style="white-space:nowrap;" onclick="toggleCompleteAlloc(${index})" title="Status Selesai (Klik untuk batalkan)"><i class="fa-solid fa-check-double"></i> Selesai</button>`
+                    : `<button class="btn btn-sm btn-primary" style="white-space:nowrap;" onclick="toggleCompleteAlloc(${index})" title="Tandai Selesai & Catat ke Riwayat Transaksi"><i class="fa-solid fa-check"></i> Selesai</button>`;
 
                 tbody.innerHTML += `
-                    <tr>
-                        <td><strong>${item.name}</strong></td>
-                        <td><span class="badge badge-info">${item.type === 'percent' ? 'Persen' : 'Tetap'}</span></td>
-                        <td>${item.val}${item.type === 'percent' ? '%' : ''}</td>
-                        <td>${formatRp(nominal)}</td>
-                        <td>
-                            <button class="btn btn-sm btn-secondary" onclick="editAlloc(${index})"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                    <tr style="${isDone ? 'background: rgba(16, 185, 129, 0.04);' : ''}">
+                        <td style="white-space:nowrap;">
+                            <div style="display:inline-flex; align-items:center; gap:6px;">
+                                <strong>${item.name}</strong>
+                                ${statusBadge}
+                            </div>
+                        </td>
+                        <td style="white-space:nowrap;"><span class="badge badge-info">${item.type === 'percent' ? 'Persen' : 'Tetap'}</span></td>
+                        <td style="white-space:nowrap;">${item.type === 'percent' ? item.val + '%' : formatRp(item.val)}</td>
+                        <td style="white-space:nowrap;"><strong>${formatRp(nominal)}</strong></td>
+                        <td style="white-space:nowrap;">
+                            <div style="display:inline-flex; gap:0.4rem; align-items:center; flex-wrap:nowrap;">
+                                <button class="btn btn-sm btn-secondary" style="white-space:nowrap;" onclick="editAlloc(${index})"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                                ${btnDoneHtml}
+                            </div>
                         </td>
                     </tr>
                 `;
             });
 
-            const pctTotal = appState.salary > 0 ? Math.round((totalAllocNominal / appState.salary) * 100) : 0;
+            const pctTotal = totalMonthlyMoney > 0 ? Math.round((totalAllocNominal / totalMonthlyMoney) * 100) : 0;
             document.getElementById('lblAllocTotal').innerText = `${formatRp(totalAllocNominal)} (${pctTotal}%)`;
             const bar = document.getElementById('barAllocStatus');
             bar.style.width = `${Math.min(100, pctTotal)}%`;
 
             const notice = document.getElementById('lblAllocNotice');
-            if (pctTotal > 100) {
+            if (totalMonthlyMoney > 0 && pctTotal > 100) {
                 bar.style.background = 'var(--danger)';
-                notice.innerText = '⚠️ Warning: Total alokasi melebihi 100% dari gaji!';
+                notice.innerText = '⚠️ Warning: Total alokasi melebihi 100% dari pemasukan!';
                 notice.style.color = 'var(--danger)';
-            } else if (pctTotal === 100) {
+            } else if (totalMonthlyMoney > 0 && pctTotal === 100) {
                 bar.style.background = 'var(--success)';
-                notice.innerText = '🎉 Mantap! Seluruh gaji telah teralokasi 100%.';
+                notice.innerText = '🎉 Mantap! Seluruh pemasukan telah teralokasi 100%.';
                 notice.style.color = 'var(--success)';
             } else {
                 bar.style.background = 'var(--primary)';
-                notice.innerText = `Sisa dana yang belum teralokasi: ${formatRp(appState.salary - totalAllocNominal)}`;
+                notice.innerText = `Sisa dana yang belum teralokasi: ${formatRp(Math.max(0, totalMonthlyMoney - totalAllocNominal))}`;
                 notice.style.color = 'var(--text-muted)';
             }
         }
@@ -2532,7 +3843,8 @@
             }
 
             document.getElementById('allocType').value = item.type;
-            document.getElementById('allocVal').value = item.val;
+            setAllocTypeCapsule(item.type);
+            document.getElementById('allocVal').value = item.type === 'fixed' ? formatRp(item.val) : item.val;
 
             openModal('modalAlloc');
         }
@@ -2546,19 +3858,23 @@
         }
 
         function syncAllocationsWithTabs() {
-            if (!appState.salary || appState.salary <= 0) return;
+            const totalMonthlyMoney = getTotalMonthlyIncome();
 
             appState.transactions = appState.transactions.filter(t => {
                 if (t.id.startsWith('alloc_tx_')) {
-                    const allocId = t.id.split('_')[2];
-                    return appState.allocations.some(a => a.id === allocId);
+                    const parts = t.id.split('_');
+                    const allocId = parts[2];
+                    const itemObj = appState.allocations.find(a => a.id === allocId);
+                    if (!itemObj) return false;
+                    return isAllocCompletedForActivePeriod(itemObj);
                 }
                 return true;
             });
 
             appState.allocations.forEach(item => {
-                const nominal = item.type === 'percent' ? (appState.salary * item.val) / 100 : item.val;
+                const nominal = item.type === 'percent' ? (totalMonthlyMoney * item.val) / 100 : item.val;
                 const name = item.name;
+                const isDone = isAllocCompletedForActivePeriod(item);
 
                 if (name === 'Bensin') {
                     if (!appState.fuel) appState.fuel = { budget: 0, logs: [] };
@@ -2588,9 +3904,8 @@
                     sav.current = nominal;
                 }
 
-                const isDedicatedTab = DEDICATED_TAB_CATEGORIES.includes(name);
-
-                if (!isDedicatedTab) {
+                // Hanya simpan ke Riwayat Transaksi jika tombol "Selesai" telah diklik
+                if (isDone) {
                     const txId = `alloc_tx_${item.id}_${appState.activePeriod}`;
                     const existingIdx = appState.transactions.findIndex(t => t.id === txId);
                     const startDate = appState.salaryStartDate || `${appState.activePeriod}-01`;
@@ -2620,6 +3935,10 @@
             if (item) {
                 const txId = `alloc_tx_${item.id}_${appState.activePeriod}`;
                 appState.transactions = appState.transactions.filter(t => t.id !== txId);
+
+                if (appState.completedAllocations) {
+                    delete appState.completedAllocations[getAllocCompletionKey(item.id)];
+                }
 
                 if (item.name === 'Tabungan') {
                     let sav = appState.savings ? appState.savings.find(s => s.id === 's_main') : null;
@@ -2773,9 +4092,9 @@
                         salary: appState.salary,
                         startDate: appState.salaryStartDate,
                         endDate: appState.salaryEndDate,
-                        totalIncome: appState.salary + inc,
+                        totalIncome: (appState.salary || 0) + inc,
                         totalExpense: exp,
-                        remaining: (appState.salary + inc) - exp,
+                        remaining: ((appState.salary || 0) + inc) - exp,
                         allocations: JSON.parse(JSON.stringify(appState.allocations)),
                         transactions: JSON.parse(JSON.stringify(periodTxs))
                     };
@@ -2814,7 +4133,7 @@
                     </div>
                     <div class="form-group" style="text-align:left;">
                         <label>Nominal Dana yang Diambil (Rp):</label>
-                        <input type="number" id="swalDeficitAmt" class="form-control" placeholder="Masukkan nominal...">
+                        <input type="text" inputmode="numeric" id="swalDeficitAmt" class="form-control currency-input" placeholder="Rp0">
                     </div>
                     <div class="form-group" style="text-align:left;">
                         <label>Keterangan:</label>
@@ -2828,7 +4147,7 @@
                 preConfirm: () => {
                     return {
                         source: document.getElementById('swalDeficitSource').value,
-                        amt: parseFloat(document.getElementById('swalDeficitAmt').value) || 0,
+                        amt: parseRp(document.getElementById('swalDeficitAmt').value),
                         desc: document.getElementById('swalDeficitDesc').value || `Cover Defisit ${targetCategory}`
                     };
                 }
@@ -2944,6 +4263,13 @@
             if (appState.sharing && appState.sharing.logs) appState.sharing.logs = appState.sharing.logs.filter(l => l.id !== id);
             if (appState.zakat && appState.zakat.logs) appState.zakat.logs = appState.zakat.logs.filter(l => l.id !== id);
 
+            if (id.startsWith('alloc_tx_')) {
+                const allocId = id.split('_')[2];
+                if (appState.completedAllocations && allocId) {
+                    delete appState.completedAllocations[getAllocCompletionKey(allocId)];
+                }
+            }
+
             if (id.startsWith('snack_item_')) {
                 const itemId = id.replace('snack_item_', '');
                 if (appState.snack && appState.snack.dailyDetails) {
@@ -3017,12 +4343,14 @@
 
             let totalSpent = 0;
             let currentPool = 0;
+            const todayStr = getTodayStr();
 
             dateList.forEach((item) => {
                 const dateObj = new Date(item.dateStr);
                 const dayNum = dateObj.getDate();
                 const monthName = dateObj.toLocaleDateString('id-ID', { month: 'short' });
                 const dayName = dateObj.toLocaleDateString('id-ID', { weekday: 'short' });
+                const isToday = (item.dateStr === todayStr);
 
                 const dailyTarget = item.isWknd ? stdWknd : stdDaily;
 
@@ -3037,8 +4365,6 @@
                     actualSpent = appState.snack.logs[item.dateStr] || 0;
                 }
 
-                const isFinalized = appState.snack.finalized[item.dateStr] === true;
-
                 if (isRecorded) {
                     totalSpent += actualSpent;
                     const diff = dailyTarget - actualSpent;
@@ -3046,34 +4372,49 @@
                 }
 
                 let statusClass = 'status-exact';
-                let statusText = isFinalized ? 'Laporan Selesai' : 'Pending';
+                let trendIcon = '';
+                let diffText = '';
+                let diffColor = 'var(--text-muted)';
 
                 if (isRecorded) {
                     if (actualSpent < dailyTarget) {
                         statusClass = 'status-saved';
-                        if (!isFinalized) statusText = `Hemat +${formatRp(dailyTarget - actualSpent)}`;
+                        const savedAmt = dailyTarget - actualSpent;
+                        trendIcon = `<i class="fa-solid fa-arrow-trend-down" style="color:var(--success); font-size:0.85rem;"></i>`;
+                        diffText = `Hemat +${formatRp(savedAmt)}`;
+                        diffColor = 'var(--success)';
                     } else if (actualSpent > dailyTarget) {
                         statusClass = 'status-over';
-                        if (!isFinalized) statusText = `Lebih -${formatRp(actualSpent - dailyTarget)}`;
+                        const overAmt = actualSpent - dailyTarget;
+                        trendIcon = `<i class="fa-solid fa-arrow-trend-up" style="color:var(--danger); font-size:0.85rem;"></i>`;
+                        diffText = `Over -${formatRp(overAmt)}`;
+                        diffColor = 'var(--danger)';
                     } else {
                         statusClass = 'status-exact';
-                        if (!isFinalized) statusText = 'Pas';
+                        trendIcon = '';
+                        diffText = 'Pas';
+                        diffColor = 'var(--primary)';
                     }
+                } else {
+                    trendIcon = `<i class="fa-regular fa-pen-to-square" style="color:var(--text-muted); font-size:0.75rem;"></i>`;
+                    diffText = 'Belum Tercatat';
+                    diffColor = 'var(--text-muted)';
                 }
 
-                const wkndBadge = item.isWknd ? `<span class="badge badge-warning" style="font-size:0.6rem; padding:1px 4px; float:right;">Weekend</span>` : '';
-                const finalizedBadge = isFinalized ? `<span class="badge badge-success" style="font-size:0.6rem; padding:1px 4px; float:right; margin-right:3px;"><i class="fa-solid fa-check"></i> Selesai</span>` : '';
-
                 grid.innerHTML += `
-                    <div class="snack-card ${statusClass} ${item.isWknd ? 'is-weekend' : ''}" onclick="openModalSnackDetail('${item.dateStr}', ${dailyTarget})">
+                    <div class="snack-card ${statusClass} ${item.isWknd ? 'is-weekend' : ''} ${isToday ? 'is-today' : ''}" onclick="openModalSnackDetail('${item.dateStr}', ${dailyTarget})">
+                        ${item.isWknd ? '<div class="snack-corner-tag">WKD</div>' : ''}
                         <div>
                             <span class="snack-date">${dayName}, ${dayNum} ${monthName}</span>
-                            ${wkndBadge}
-                            ${finalizedBadge}
                         </div>
                         <div class="snack-target" style="margin-top:0.2rem;">Jatah: ${formatRp(dailyTarget)}</div>
-                        <div class="snack-actual">${isRecorded ? formatRp(actualSpent) : 'Isi Realisasi'}</div>
-                        <div style="font-size:0.675rem; margin-top:0.2rem; color:${isFinalized ? 'var(--success)' : 'var(--text-muted)'}; font-weight:${isFinalized ? '700' : 'normal'};">${statusText}</div>
+                        <div class="snack-actual" style="margin-top:0.3rem;">
+                            <div style="display:flex; align-items:center; gap:5px;">
+                                <span style="font-weight:700; font-size:0.85rem;">${isRecorded ? formatRp(actualSpent) : 'Isi Realisasi'}</span>
+                                ${trendIcon}
+                            </div>
+                            <div style="font-size:0.725rem; font-weight:${isRecorded ? '700' : '400'}; color:${diffColor}; margin-top:2px;">${diffText}</div>
+                        </div>
                     </div>
                 `;
             });
@@ -3106,14 +4447,6 @@
             resetSnackItemForm();
             renderSnackDetailList();
             openModal('modalSnackDetail');
-        }
-
-        function resetSnackItemForm() {
-            document.getElementById('snackItemId').value = '';
-            document.getElementById('snackItemDesc').value = '';
-            document.getElementById('snackItemAmt').value = '';
-            document.getElementById('lblSnackFormTitle').innerHTML = `<i class="fa-solid fa-plus-circle" style="color:var(--primary);"></i> Tambah Item Pengeluaran`;
-            document.getElementById('btnCancelSnackItem').style.display = 'none';
         }
 
         function renderSnackDetailList() {
@@ -3223,19 +4556,6 @@
             renderSnackDetailList();
         }
 
-        function editSnackItem(itemId) {
-            const dateStr = currentActiveSnackDate;
-            const items = appState.snack.dailyDetails[dateStr] || [];
-            const item = items.find(it => it.id === itemId);
-            if (!item) return;
-
-            document.getElementById('snackItemId').value = item.id;
-            document.getElementById('snackItemDesc').value = item.desc;
-            document.getElementById('snackItemAmt').value = formatRp(item.amount);
-            document.getElementById('lblSnackFormTitle').innerHTML = `<i class="fa-solid fa-pen-to-square" style="color:var(--primary);"></i> Edit Item Pengeluaran`;
-            document.getElementById('btnCancelSnackItem').style.display = 'inline-flex';
-        }
-
         function deleteSnackItem(itemId) {
             const dateStr = currentActiveSnackDate;
             let items = appState.snack.dailyDetails[dateStr] || [];
@@ -3338,7 +4658,7 @@
                 html: `
                     <input type="date" id="swalParkDate" class="form-control" value="${getDefaultPeriodDate()}" style="margin-bottom:1rem;">
                     <input type="text" id="swalParkDesc" class="form-control" placeholder="Keterangan Parkir" style="margin-bottom:1rem;">
-                    <input type="number" id="swalParkAmt" class="form-control" placeholder="Nominal (Rp)">
+                    <input type="text" inputmode="numeric" id="swalParkAmt" class="form-control currency-input" placeholder="Nominal (Rp)">
                 `,
                 showCancelButton: true,
                 confirmButtonText: 'Simpan',
@@ -3346,7 +4666,7 @@
                     return {
                         date: document.getElementById('swalParkDate').value,
                         desc: document.getElementById('swalParkDesc').value || 'Biaya Parkir',
-                        amt: parseFloat(document.getElementById('swalParkAmt').value) || 0
+                        amt: parseRp(document.getElementById('swalParkAmt').value)
                     };
                 }
             }).then(res => {
@@ -3379,7 +4699,7 @@
                 html: `
                     <input type="date" id="swalFuelDate" class="form-control" value="${getDefaultPeriodDate()}" style="margin-bottom:1rem;">
                     <input type="text" id="swalFuelDesc" class="form-control" placeholder="Keterangan Bensin" style="margin-bottom:1rem;">
-                    <input type="number" id="swalFuelAmt" class="form-control" placeholder="Nominal (Rp)">
+                    <input type="text" inputmode="numeric" id="swalFuelAmt" class="form-control currency-input" placeholder="Nominal (Rp)">
                 `,
                 showCancelButton: true,
                 confirmButtonText: 'Simpan',
@@ -3387,7 +4707,7 @@
                     return {
                         date: document.getElementById('swalFuelDate').value,
                         desc: document.getElementById('swalFuelDesc').value || 'Biaya Bensin',
-                        amt: parseFloat(document.getElementById('swalFuelAmt').value) || 0
+                        amt: parseRp(document.getElementById('swalFuelAmt').value)
                     };
                 }
             }).then(res => {
@@ -3477,7 +4797,7 @@
                 html: `
                     <input type="date" id="swalShareDate" class="form-control" value="${getDefaultPeriodDate()}" style="margin-bottom:1rem;">
                     <input type="text" id="swalShareDesc" class="form-control" placeholder="Keterangan Sedekah" style="margin-bottom:1rem;">
-                    <input type="number" id="swalShareAmt" class="form-control" placeholder="Nominal (Rp)">
+                    <input type="text" inputmode="numeric" id="swalShareAmt" class="form-control currency-input" placeholder="Nominal (Rp)">
                 `,
                 showCancelButton: true,
                 confirmButtonText: 'Simpan',
@@ -3485,7 +4805,7 @@
                     return {
                         date: document.getElementById('swalShareDate').value,
                         desc: document.getElementById('swalShareDesc').value || 'Sedekah',
-                        amt: parseFloat(document.getElementById('swalShareAmt').value) || 0
+                        amt: parseRp(document.getElementById('swalShareAmt').value)
                     };
                 }
             }).then(res => {
@@ -3518,7 +4838,7 @@
                 html: `
                     <input type="date" id="swalZakatDate" class="form-control" value="${getDefaultPeriodDate()}" style="margin-bottom:1rem;">
                     <input type="text" id="swalZakatDesc" class="form-control" placeholder="Keterangan Zakat" style="margin-bottom:1rem;">
-                    <input type="number" id="swalZakatAmt" class="form-control" placeholder="Nominal (Rp)">
+                    <input type="text" inputmode="numeric" id="swalZakatAmt" class="form-control currency-input" placeholder="Nominal (Rp)">
                 `,
                 showCancelButton: true,
                 confirmButtonText: 'Simpan',
@@ -3526,7 +4846,7 @@
                     return {
                         date: document.getElementById('swalZakatDate').value,
                         desc: document.getElementById('swalZakatDesc').value || 'Zakat',
-                        amt: parseFloat(document.getElementById('swalZakatAmt').value) || 0
+                        amt: parseRp(document.getElementById('swalZakatAmt').value)
                     };
                 }
             }).then(res => {
@@ -3681,7 +5001,7 @@
                 allocTbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Belum ada alokasi gaji yang disetting</td></tr>`;
             } else {
                 periodAllocations.forEach(a => {
-                    const budgetAmt = a.type === 'percent' ? (periodSalary * a.val) / 100 : a.val;
+                    const budgetAmt = a.type === 'percent' ? (periodIncome * a.val) / 100 : a.val;
                     const actualAmt = periodTransactions.filter(t => t.type === 'expense' && t.category === a.name).reduce((sum, t) => sum + t.amount, 0);
                     const diff = budgetAmt - actualAmt;
                     
@@ -3747,7 +5067,7 @@
                     <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Saldo Saat Ini: <strong>${formatRp(sav.current)}</strong></p>
                     <input type="date" id="swalSavExpDate" class="form-control" value="${getDefaultPeriodDate()}" style="margin-bottom:1rem;">
                     <input type="text" id="swalSavExpDesc" class="form-control" placeholder="Keterangan Pengeluaran" style="margin-bottom:1rem;">
-                    <input type="number" id="swalSavExpAmt" class="form-control" placeholder="Nominal Potong Saldo (Rp)">
+                    <input type="text" inputmode="numeric" id="swalSavExpAmt" class="form-control currency-input" placeholder="Nominal Potong Saldo (Rp)">
                 `,
                 showCancelButton: true,
                 confirmButtonText: 'Potong Saldo',
@@ -3755,7 +5075,7 @@
                     return {
                         date: document.getElementById('swalSavExpDate').value,
                         desc: document.getElementById('swalSavExpDesc').value || 'Pengeluaran Tabungan',
-                        amount: parseFloat(document.getElementById('swalSavExpAmt').value) || 0
+                        amount: parseRp(document.getElementById('swalSavExpAmt').value)
                     };
                 }
             }).then((res) => {
@@ -3813,7 +5133,7 @@
                     <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Saldo Saat Ini: <strong>${formatRp(appState.emergencyFund.current)}</strong></p>
                     <input type="date" id="swalEFExpDate" class="form-control" value="${getDefaultPeriodDate()}" style="margin-bottom:1rem;">
                     <input type="text" id="swalEFExpDesc" class="form-control" placeholder="Keterangan Pengeluaran Darurat" style="margin-bottom:1rem;">
-                    <input type="number" id="swalEFExpAmt" class="form-control" placeholder="Nominal Potong Saldo (Rp)">
+                    <input type="text" inputmode="numeric" id="swalEFExpAmt" class="form-control currency-input" placeholder="Nominal Potong Saldo (Rp)">
                 `,
                 showCancelButton: true,
                 confirmButtonText: 'Potong Saldo',
@@ -3821,7 +5141,7 @@
                     return {
                         date: document.getElementById('swalEFExpDate').value,
                         desc: document.getElementById('swalEFExpDesc').value || 'Pengeluaran Dana Darurat',
-                        amount: parseFloat(document.getElementById('swalEFExpAmt').value) || 0
+                        amount: parseRp(document.getElementById('swalEFExpAmt').value)
                     };
                 }
             }).then((res) => {
@@ -3904,15 +5224,15 @@
                 title: 'Tambah Tagihan Rutin',
                 html: `
                     <input type="text" id="swalBillName" class="form-control" placeholder="Nama Tagihan (Contoh: Indihome)" style="margin-bottom:1rem;">
-                    <input type="number" id="swalBillAmount" class="form-control" placeholder="Nominal (Rp)" style="margin-bottom:1rem;">
-                    <input type="number" id="swalBillDate" class="form-control" placeholder="Tanggal Jatuh Tempo (1-31)">
+                    <input type="text" inputmode="numeric" id="swalBillAmount" class="form-control currency-input" placeholder="Nominal (Rp)" style="margin-bottom:1rem;">
+                    <input type="number" inputmode="numeric" id="swalBillDate" class="form-control" placeholder="Tanggal Jatuh Tempo (1-31)">
                 `,
                 showCancelButton: true,
                 confirmButtonText: 'Simpan',
                 preConfirm: () => {
                     return {
                         name: document.getElementById('swalBillName').value,
-                        amount: parseFloat(document.getElementById('swalBillAmount').value) || 0,
+                        amount: parseRp(document.getElementById('swalBillAmount').value),
                         dueDate: parseInt(document.getElementById('swalBillDate').value) || 1
                     };
                 }
@@ -3961,16 +5281,16 @@
                 title: 'Tambah Cicilan / Utang',
                 html: `
                     <input type="text" id="swalDebtName" class="form-control" placeholder="Nama Cicilan" style="margin-bottom:1rem;">
-                    <input type="number" id="swalDebtTotal" class="form-control" placeholder="Total Pinjaman (Rp)" style="margin-bottom:1rem;">
-                    <input type="number" id="swalDebtMonthly" class="form-control" placeholder="Cicilan Per Bulan (Rp)">
+                    <input type="text" inputmode="numeric" id="swalDebtTotal" class="form-control currency-input" placeholder="Total Pinjaman (Rp)" style="margin-bottom:1rem;">
+                    <input type="text" inputmode="numeric" id="swalDebtMonthly" class="form-control currency-input" placeholder="Cicilan Per Bulan (Rp)">
                 `,
                 showCancelButton: true,
                 confirmButtonText: 'Simpan',
                 preConfirm: () => {
                     return {
                         name: document.getElementById('swalDebtName').value,
-                        total: parseFloat(document.getElementById('swalDebtTotal').value) || 0,
-                        monthly: parseFloat(document.getElementById('swalDebtMonthly').value) || 0
+                        total: parseRp(document.getElementById('swalDebtTotal').value),
+                        monthly: parseRp(document.getElementById('swalDebtMonthly').value)
                     };
                 }
             }).then((res) => {
@@ -3985,49 +5305,6 @@
                     saveState();
                 }
             });
-        }
-
-        function renderRealCalendar() {
-            const grid = document.getElementById('calendarGrid');
-            if (!grid) return;
-            grid.innerHTML = '';
-
-            const days = ['Ming', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-            days.forEach(d => grid.innerHTML += `<div class="cal-day-head">${d}</div>`);
-
-            const [year, month] = appState.activePeriod.split('-').map(Number);
-            const firstDayIndex = new Date(year, month - 1, 1).getDay();
-            const totalDays = new Date(year, month, 0).getDate();
-            const txs = getPeriodTx();
-
-            for (let pad = 0; pad < firstDayIndex; pad++) {
-                grid.innerHTML += `<div class="cal-day-cell empty"></div>`;
-            }
-
-            const todayStr = getTodayStr();
-
-            for (let i = 1; i <= totalDays; i++) {
-                const dayStr = i < 10 ? `0${i}` : `${i}`;
-                const dateStr = `${appState.activePeriod}-${dayStr}`;
-                const dayTxs = txs.filter(t => t.date === dateStr);
-
-                const dayExpTotal = dayTxs.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
-
-                let tags = '';
-                if (dayExpTotal > 0) {
-                    tags = `<div class="cal-tag" style="background:rgba(239, 68, 68, 0.15); color:var(--danger); font-weight:700; text-align:center; padding:3px 2px; border-radius:4px; margin-top: auto;" title="Total Pengeluaran: ${formatRp(dayExpTotal)}">-${formatRp(dayExpTotal)}</div>`;
-                }
-
-                const isToday = dateStr === todayStr;
-                const highlight = isToday ? 'border:2px solid var(--primary); font-weight:bold;' : '';
-
-                grid.innerHTML += `
-                    <div class="cal-day-cell" style="${highlight}">
-                        <div class="cal-date">${i}${isToday ? ' <span style="font-size:0.6rem; color:var(--primary);">(Hari ini)</span>' : ''}</div>
-                        ${tags}
-                    </div>
-                `;
-            }
         }
 
         function renderCategoryFilterOptions() {
@@ -4126,12 +5403,12 @@
             const txs = getPeriodTx();
             const inc = txs.filter(t => t.type === 'income').reduce((a,b)=>a+b.amount,0);
             const exp = txs.filter(t => t.type === 'expense').reduce((a,b)=>a+b.amount,0);
-            const totInc = appState.salary + inc;
+            const totInc = (appState.salary || 0) + inc;
 
             const prevPeriod = getPrevPeriodStr(appState.activePeriod);
             const prevTxs = appState.transactions.filter(t => t.period === prevPeriod);
             const prevIncTx = prevTxs.filter(t => t.type === 'income').reduce((a,b)=>a+b.amount,0);
-            const prevTotInc = appState.salary + prevIncTx;
+            const prevTotInc = (appState.salary || 0) + prevIncTx;
             const prevExp = prevTxs.filter(t => t.type === 'expense').reduce((a,b)=>a+b.amount,0);
 
             if (chartInstances.incVsExp) {
@@ -4193,7 +5470,7 @@
 
                 const savMonthlyNet = periods.map(per => {
                     const allocItem = appState.allocations.find(a => a.name === 'Tabungan');
-                    const isAlloc = allocItem ? (allocItem.type === 'percent' ? (appState.salary * allocItem.val) / 100 : allocItem.val) : 0;
+                    const isAlloc = allocItem ? (allocItem.type === 'percent' ? (totInc * allocItem.val) / 100 : allocItem.val) : 0;
                     
                     let withdrawn = 0;
                     if (appState.savings) {
@@ -4208,7 +5485,7 @@
 
                 const efMonthlyNet = periods.map(per => {
                     const allocItem = appState.allocations.find(a => a.name === 'Dana Darurat');
-                    const isAlloc = allocItem ? (allocItem.type === 'percent' ? (appState.salary * allocItem.val) / 100 : allocItem.val) : 0;
+                    const isAlloc = allocItem ? (allocItem.type === 'percent' ? (totInc * allocItem.val) / 100 : allocItem.val) : 0;
 
                     let withdrawn = 0;
                     if (appState.emergencyFund && appState.emergencyFund.history) {
@@ -4222,30 +5499,6 @@
                 chartInstances.saveTrend.data.datasets[1].data = efMonthlyNet;
                 chartInstances.saveTrend.update();
             }
-        }
-
-        function exportToExcel() {
-            const txs = getPeriodTx();
-            if (txs.length === 0) {
-                Swal.fire('Info', 'Tidak ada data transaksi untuk diekspor pada periode ini', 'info');
-                return;
-            }
-            const wsData = txs.map(t => ({
-                Tanggal: formatDateFull(t.date),
-                Jenis: t.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
-                Nama: t.name,
-                Kategori: t.category,
-                Nominal: t.amount
-            }));
-            const ws = XLSX.utils.json_to_sheet(wsData);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Transaksi");
-            XLSX.writeFile(wb, `Laporan_Keuangan_${appState.activePeriod}.xlsx`);
-        }
-
-        function exportToPDF() {
-            const element = document.getElementById('view-dashboard');
-            html2pdf().from(element).save(`Laporan_Dashboard_${appState.activePeriod}.pdf`);
         }
 
         function loadDemoData() {
@@ -4264,6 +5517,11 @@
                 { id: '8', name: 'Zakat', type: 'fixed', val: 125000 },
                 { id: '9', name: 'Dana Darurat', type: 'percent', val: 5 }
             ];
+            appState.completedAllocations = {
+                '2026-09_1': true,
+                '2026-09_2': true,
+                '2026-09_5': true
+            };
             appState.snack = {
                 monthlyBudget: 550000,
                 logs: {
@@ -4319,88 +5577,61 @@
                 { id: 'fuel_demo_1', type: 'expense', name: 'Bensin: Pertamax - SPBU 01', amount: 50000, date: '2026-09-02', category: 'Bensin', needType: 'need', period: '2026-09' },
                 { id: 'fuel_demo_2', type: 'expense', name: 'Bensin: Pertamax - SPBU 02', amount: 50000, date: '2026-09-10', category: 'Bensin', needType: 'need', period: '2026-09' },
                 { id: 'fuel_demo_3', type: 'expense', name: 'Bensin: Pertamax - SPBU 03', amount: 50000, date: '2026-09-18', category: 'Bensin', needType: 'need', period: '2026-09' },
-                { id: 'sharing_demo_1', type: 'expense', name: 'Sedekah: Sedekah Subuh', amount: 20000, date: '2026-09-03', category: 'Berbagi & Sedekah', needType: 'need', period: '2026-09' },
-                { id: 'zakat_demo_1', type: 'expense', name: 'Zakat: Zakat Penghasilan', amount: 125000, date: '2026-09-04', category: 'Zakat', needType: 'need', period: '2026-09' }
+                { id: 'sharing_demo_1', type: 'expense', name: 'Berbagi: Sedekah Subuh', amount: 20000, date: '2026-09-03', category: 'Berbagi & Sedekah', needType: 'need', period: '2026-09' },
+                { id: 'zakat_demo_1', type: 'expense', name: 'Zakat: Zakat Penghasilan', amount: 125000, date: '2026-09-04', category: 'Zakat', needType: 'need', period: '2026-09' },
+                { id: 't_prev_1', type: 'income', name: 'Bonus Kinerja', amount: 1000000, date: '2026-08-15', category: 'Bonus', period: '2026-08' },
+                { id: 't_prev_2', type: 'expense', name: 'Belanja Bulanan', amount: 1200000, date: '2026-08-10', category: 'Belanja', needType: 'need', period: '2026-08' },
+                { id: 't_prev_3', type: 'expense', name: 'Hiburan & Jalan', amount: 550000, date: '2026-08-20', category: 'Hiburan', needType: 'want', period: '2026-08' }
             ];
+            syncAllocationsWithTabs();
             saveState();
-            Swal.fire('Berhasil', 'Data demo realistis telah dimuat', 'success');
+            Swal.fire('Demo Loaded', 'Data demo berhasil dimuat!', 'success');
         }
 
         function resetAllData() {
             Swal.fire({
-                title: 'Apakah Anda Yakin?',
-                text: 'Seluruh data keuangan akan dikosongkan dan direset sampai benar-benar bersih!',
+                title: 'Reset Semua Data?',
+                text: 'Semua catatan dan pengaturan akan dihapus permanen!',
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#ef4444',
-                confirmButtonText: 'Ya, Reset Data',
-                cancelButtonText: 'Batal'
-            }).then((result) => {
-                if (result.isConfirmed) {
+                confirmButtonText: 'Ya, Hapus!',
+                confirmButtonColor: '#ef4444'
+            }).then((res) => {
+                if (res.isConfirmed) {
                     appState = createCleanState();
                     saveState();
-                    Swal.fire('Berhasil', 'Seluruh data telah berhasil direset hingga bersih.', 'success');
+                    Swal.fire('Direset', 'Aplikasi telah kembali ke kondisi kosong.', 'success');
                 }
             });
         }
 
         function exportBackupJSON() {
-            try {
-                const jsonString = JSON.stringify(appState, null, 2);
-                const blob = new Blob([jsonString], { type: "application/json" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `gajiku_backup_${appState.activePeriod || 'data'}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-            } catch (err) {
-                Swal.fire('Error', 'Gagal mencadangkan data JSON: ' + err.message, 'error');
-            }
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", `backup_gajiku_${appState.activePeriod}.json`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
         }
 
-        function restoreBackupJSON(e) {
-            const file = e.target.files[0];
+        function restoreBackupJSON(event) {
+            const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (event) => {
+            reader.onload = (e) => {
                 try {
-                    const importedData = JSON.parse(event.target.result);
-                    if (importedData && typeof importedData === 'object') {
-                        const cleanState = createCleanState();
-                        appState = Object.assign(cleanState, importedData);
-
-                        if (!Array.isArray(appState.transactions)) appState.transactions = [];
-                        if (!Array.isArray(appState.allocations)) appState.allocations = [];
-                        if (!Array.isArray(appState.savings)) appState.savings = [];
-                        if (!Array.isArray(appState.bills)) appState.bills = [];
-                        if (!Array.isArray(appState.debts)) appState.debts = [];
-                        if (!appState.closedPeriods) appState.closedPeriods = {};
-                        if (!appState.snack) appState.snack = { monthlyBudget: 0, logs: {} };
-                        if (!appState.parking) appState.parking = { budget: 0, logs: [] };
-                        if (!appState.fuel) appState.fuel = { budget: 0, logs: [] };
-                        if (!appState.sharing) appState.sharing = { budget: 0, logs: [] };
-                        if (!appState.zakat) appState.zakat = { budget: 0, logs: [] };
-                        if (!appState.emergencyFund) appState.emergencyFund = { current: 0, history: [] };
-
-                        if (appState.salary > 0) {
-                            appState.isSalaryPlanCreated = true;
-                        }
-
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && typeof imported === 'object') {
+                        appState = imported;
                         saveState();
-
-                        Swal.fire('Berhasil', 'Data keuangan berhasil dipulihkan secara penuh!', 'success');
-                    } else {
-                        throw new Error('Struktur data tidak valid');
+                        Swal.fire('Berhasil', 'Data berhasil dipulihkan!', 'success');
                     }
                 } catch (err) {
-                    Swal.fire('Gagal Restorasi', 'File JSON tidak valid atau rusak: ' + err.message, 'error');
+                    Swal.fire('Error', 'Format file JSON tidak valid!', 'error');
                 }
             };
             reader.readAsText(file);
-            e.target.value = '';
         }
     </script>
 </body>
