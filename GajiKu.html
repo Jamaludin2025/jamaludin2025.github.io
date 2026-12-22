@@ -1368,6 +1368,100 @@
             border-color: var(--primary);
         }
 
+        /* Gaya Kartu Interaktif untuk Modal Tutup Buku & Cover Defisit */
+        .swal-modern-box {
+            text-align: left;
+            font-size: 0.875rem;
+            color: var(--text-main);
+        }
+
+        .surplus-highlight-card {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(16, 185, 129, 0.08));
+            border: 1px solid rgba(37, 99, 235, 0.25);
+            border-radius: 12px;
+            padding: 1rem 1.15rem;
+            margin-bottom: 1rem;
+        }
+
+        .surplus-list-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--border);
+        }
+
+        .surplus-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 0.825rem;
+        }
+
+        .source-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.65rem;
+            margin-top: 0.5rem;
+        }
+
+        .source-option-card {
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            position: relative;
+        }
+
+        .source-option-card:hover {
+            border-color: var(--primary);
+        }
+
+        .source-option-card.selected {
+            background: var(--primary-light);
+            border-color: var(--success);
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.15);
+        }
+
+        .source-option-card .src-check {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            color: var(--success);
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .source-option-card.selected .src-check {
+            opacity: 1;
+        }
+
+        .source-option-card .src-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .source-option-card .src-bal {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
         .mobile-only { display: none; }
         .desktop-only { display: block; }
 
@@ -1449,7 +1543,7 @@
         </div>
         <ul class="sidebar-menu">
             <li><a href="#" class="nav-link active" data-view="dashboard"><i class="fa-solid fa-chart-area"></i> Beranda</a></li>
-            <li><a href="#" class="nav-link" data-view="salary"><i class="fa-solid fa-chart-pie"></i> Alokasi Gaji</a></li>
+            <li><a href="#" class="nav-link" data-view="salary"><i class="fa-solid fa-bars-progress"></i> Periode</a></li>
             <li><a href="#" class="nav-link" data-view="expenses"><i class="fa-solid fa-money-bill-transfer"></i> Riwayat Transaksi</a></li>
             <li><a href="#" class="nav-link" data-view="jajan"><i class="fa-solid fa-wallet"></i> Uang Jajan</a></li>          
             <li><a href="#" class="nav-link" data-view="savings"><i class="fa-solid fa-bank"></i> Uang Simpanan</a></li>
@@ -1457,7 +1551,7 @@
             <li><a href="#" class="nav-link" data-view="sharing"><i class="fa-solid fa-hand-holding-heart"></i> Berbagi & Zakat</a></li>
             <li><a href="#" class="nav-link" data-view="monthly_report"><i class="fa-solid fa-file-invoice-dollar"></i> Laporan Bulanan</a></li>
             <li><a href="#" class="nav-link" data-view="bills_debts"><i class="fa-solid fa-file-invoice"></i> Tagihan & Cicilan</a></li>
-            <li><a href="#" class="nav-link" data-view="data"><i class="fa-solid fa-database"></i> Pencadangan Data</a></li>
+            <li><a href="#" class="nav-link" data-view="data"><i class="fa-solid fa-cloud-arrow-down"></i> Pencadangan Data</a></li>
             <li><a href="#" class="nav-link" data-view="settings"><i class="fa-solid fa-gear"></i> Pengaturan</a></li>
         </ul>
     </aside>
@@ -1505,7 +1599,7 @@
                     <div class="card">
                         <div class="card-header-sm">
                             <span class="card-title-sm">Sisa Anggaran</span>
-                            <div class="card-icon-wrap" style="background:rgba(245,158,11,0.15); color:var(--accent);"><i class="fa-solid fa-wallet"></i></div>
+                            <div class="card-icon-wrap" style="background:rgba(245,158,11,0.15); color:var(--accent);"><i class="fa-solid fa-vault"></i></div>
                         </div>
                         <div class="card-value" id="dashRemainingBudget">Rp0</div>
                         <div class="card-subtext" id="dashRemainingBudgetSub">Sisa anggaran operasional</div>
@@ -1513,7 +1607,7 @@
                     <div class="card card-clickable" onclick="switchView('savings')" title="Klik untuk membuka halaman Uang Simpanan">
                         <div class="card-header-sm">
                             <span class="card-title-sm">Uang Simpanan</span>
-                            <div class="card-icon-wrap" style="background:rgba(37,99,235,0.15); color:var(--primary);"><i class="fa-solid fa-piggy-bank"></i></div>
+                            <div class="card-icon-wrap" style="background:rgba(37,99,235,0.15); color:var(--primary);"><i class="fa-solid fa-bank"></i></div>
                         </div>
                         <div class="card-value" id="dashTotalSavings">Rp0</div>
                         <div class="card-subtext" id="dashSavingsSub">Data bulan lalu belum ada</div>
@@ -1630,7 +1724,7 @@
                     <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.25rem; margin-bottom:1rem;">
                         <button class="btn btn-secondary btn-sm" style="flex:1; justify-content:center;" onclick="showPlanEditForm()"><i class="fa-solid fa-pen-to-square"></i> Edit Periode</button>
                         <button class="btn btn-primary btn-sm" style="flex:1; justify-content:center;" onclick="openModalIncomeFromSalary()"><i class="fa-solid fa-plus"></i> Pemasukan</button>
-                        <button class="btn btn-warning btn-sm" style="flex:1; justify-content:center;" onclick="handleTutupBuku()"><i class="fa-solid fa-lock"></i> Tutup Buku</button>
+                        <button class="btn btn-warning btn-sm" style="flex:1; justify-content:center;" onclick="handleTutupBuku()"><i class="fa-solid fa-lock"></i> Tutup Periode</button>
                     </div>
 
                     <div style="margin-top:0.75rem; border-top:1px dashed var(--border); padding-top:0.85rem;">
@@ -1645,7 +1739,7 @@
 
                 <div class="card">
                     <div class="card-title">
-                        <span>Item Alokasi Gaji</span>
+                        <span><i class="fa-solid fa-chart-pie" style="color:#0ea5e9; margin-right:6px;"></i> Alokasi Gaji</span>
                         <button class="btn btn-sm btn-primary" id="btnAddAllocItem"><i class="fa-solid fa-plus"></i> Kategori</button>
                     </div>
                     <div class="table-responsive">
@@ -1671,7 +1765,7 @@
                 <div class="card">
                     <div class="tx-section-grid">
                         <div class="tx-title-area">
-                            <h3>Riwayat Transaksi Keuangan</h3>
+                            <h3><i class="fa-solid fa-list-check" style="color:#0ea5e9; margin-right:6px;"></i> Riwayat Transaksi Keuangan</h3>
                         </div>
                         <div class="tx-search-area">
                             <input type="text" class="form-control" id="txtSearchExpense" placeholder="Cari transaksi...">
@@ -1706,13 +1800,13 @@
             <section id="view-jajan" class="view-section">
                 <div class="card" style="margin-bottom:1.5rem;">
                     <div class="snack-header-bar">
-                        <h3 class="snack-card-title">Alokasi Uang Jajan</h3>
+                        <h3 class="snack-card-title"><i class="fa-solid fa-cash-register" style="color:#0ea5e9; margin-right:6px;"></i> Jatah Uang Jajan</h3>
                         <button class="btn btn-warning btn-sm" onclick="openModalCoverDeficit('Uang Jajan')">Defisit</button>
                     </div>
 
                     <div class="mobile-only">
                         <div class="snack-box-budget">
-                            <span class="snack-box-budget-label">Budget Bulanan</span>
+                            <span class="snack-box-budget-label">Jatah Bulanan</span>
                             <span class="snack-box-budget-val" id="lblSnackBudgetMobile">Rp0</span>
                         </div>
                         <div class="snack-stats-container">
@@ -1782,7 +1876,7 @@
 
                 <div class="card">
                     <div class="card-title">
-                        <span>Laporan Uang Jajan</span>
+                        <span><i class="fa-solid fa-receipt" style="color:#0ea5e9; margin-right:6px;"></i> Laporan Uang Jajan</span>
                         <span class="badge badge-info" id="lblSnackRangeTitle">Periode Gaji</span>
                     </div>
                     <div class="snack-grid" id="snackGrid"></div>
@@ -1793,7 +1887,7 @@
                 <div class="grid-2">
                     <div class="card">
                         <div class="transport-header-bar">
-                            <span class="transport-title"><i class="fa-solid fa-square-parking" style="color:var(--primary); margin-right:6px;"></i> Biaya Parkir</span>
+                            <span class="transport-title"><i class="fa-solid fa-square-parking" style="color:#0ea5e9; margin-right:6px;"></i> Biaya Parkir</span>
                             <div class="transport-btn-grp">
                                 <button class="btn btn-warning btn-sm" onclick="openModalCoverDeficit('Parkir')">Defisit</button>
                                 <button class="btn btn-primary btn-sm" onclick="openModalParking()">Parkir</button>
@@ -1819,7 +1913,7 @@
 
                     <div class="card">
                         <div class="transport-header-bar">
-                            <span class="transport-title"><i class="fa-solid fa-gas-pump" style="color:var(--warning); margin-right:6px;"></i> Biaya Bensin</span>
+                            <span class="transport-title"><i class="fa-solid fa-gas-pump" style="color:#0ea5e9; margin-right:6px;"></i> Biaya Bensin</span>
                             <div class="transport-btn-grp">
                                 <button class="btn btn-warning btn-sm" onclick="openModalCoverDeficit('Bensin')">Defisit</button>
                                 <button class="btn btn-primary btn-sm" onclick="openModalFuel()">Bensin</button>
@@ -1849,7 +1943,7 @@
                 <div class="grid-2">
                     <div class="card">
                         <div class="transport-header-bar">
-                            <span class="transport-title"><i class="fa-solid fa-hand-holding-heart" style="color:var(--success); margin-right:6px;"></i> Berbagi & Sedekah</span>
+                            <span class="transport-title"><i class="fa-solid fa-hands-holding-child" style="color:#0ea5e9; margin-right:6px;"></i> Berbagi & Sedekah</span>
                             <div class="transport-btn-grp">
                                 <button class="btn btn-warning btn-sm" onclick="openModalCoverDeficit('Berbagi & Sedekah')">Defisit</button>
                                 <button class="btn btn-primary btn-sm" onclick="openModalSharing()">Sedekah</button>
@@ -1875,7 +1969,7 @@
 
                     <div class="card">
                         <div class="transport-header-bar">
-                            <span class="transport-title"><i class="fa-solid fa-mosque" style="color:var(--primary); margin-right:6px;"></i> Zakat</span>
+                            <span class="transport-title"><i class="fa-solid fa-mosque" style="color:#0ea5e9; margin-right:6px;"></i> Zakat</span>
                             <div class="transport-btn-grp">
                                 <button class="btn btn-warning btn-sm" onclick="openModalCoverDeficit('Zakat')">Defisit</button>
                                 <button class="btn btn-primary btn-sm" onclick="openModalZakat()">Zakat</button>
@@ -1994,7 +2088,7 @@
                 <div class="grid-2">
                     <div class="card">
                         <div class="card-title">
-                            <span>Tabungan</span>
+                            <span><i class="fa-solid fa-piggy-bank" style="color:#0ea5e9; margin-right:6px;"></i> Tabungan</span>
                             <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
                                 <button class="btn btn-primary btn-sm" onclick="openModalSavingsExpense('s_main')"><i class="fa-solid fa-minus"></i> Potong Saldo</button>
                             </div>
@@ -2014,7 +2108,7 @@
 
                     <div class="card">
                         <div class="card-title">
-                            <span>Dana Darurat</span>
+                            <span><i class="fa-solid fa-shield-halved" style="color:#0ea5e9; margin-right:6px;"></i> Dana Darurat</span>
                             <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
                                 <button class="btn btn-primary btn-sm" onclick="openModalEFExpense()"><i class="fa-solid fa-minus"></i> Potong Saldo</button>
                             </div>
@@ -2038,7 +2132,7 @@
                 <div class="grid-2">
                     <div class="card">
                         <div class="card-title">
-                            <span>Tagihan & Langganan</span>
+                            <span><i class="fa-solid fa-credit-card" style="color:#0ea5e9; margin-right:6px;"></i> Tagihan & Langganan</span>
                             <button class="btn btn-primary btn-sm" onclick="openModalBill()"><i class="fa-solid fa-plus"></i> Tagihan</button>
                         </div>
                         <div class="table-responsive">
@@ -2051,7 +2145,7 @@
 
                     <div class="card">
                         <div class="card-title">
-                            <span>Utang & Cicilan</span>
+                            <span><i class="fa-solid fa-money-bills" style="color:#0ea5e9; margin-right:6px;"></i> Utang & Cicilan</span>
                             <button class="btn btn-primary btn-sm" onclick="openModalDebt()"><i class="fa-solid fa-plus"></i> Cicilan Baru</button>
                         </div>
                         <div class="table-responsive">
@@ -2172,7 +2266,7 @@
 
     <nav class="mobile-nav">
         <a href="#" class="mobile-nav-item active" data-view="dashboard"><i class="fa-solid fa-chart-area"></i>Beranda</a>
-        <a href="#" class="mobile-nav-item" data-view="salary"><i class="fa-solid fa-chart-pie"></i>Alokasi</a>
+        <a href="#" class="mobile-nav-item" data-view="salary"><i class="fa-solid fa-bars-progress"></i>Periode</a>
         <a href="#" class="mobile-nav-item" data-view="jajan"><i class="fa-solid fa-wallet"></i>Uang Jajan</a>
         <a href="#" class="mobile-nav-item" data-view="expenses"><i class="fa-solid fa-money-bill-transfer"></i>Riwayat</a>
         <a href="#" class="mobile-nav-item" id="btnMobileMenu"><i class="fa-solid fa-bars"></i>Menu</a>
@@ -2199,24 +2293,24 @@
                             </button>
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label>Keterangan</label>
-                        <input type="text" class="form-control" id="txName" required placeholder="Contoh: Makan Siang / Gaji Sampingan">
-                    </div>
                     <div class="form-row">
-                        <div class="form-group">
-                            <label>Nominal (Rp)</label>
-                            <input type="text" inputmode="numeric" class="form-control currency-input" id="txAmount" required placeholder="0">
-                        </div>
                         <div class="form-group">
                             <label>Tanggal</label>
                             <input type="date" class="form-control" id="txDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nominal (Rp)</label>
+                            <input type="text" inputmode="numeric" class="form-control currency-input" id="txAmount" required placeholder="0">
                         </div>
                     </div>
                     <div class="form-group">
                         <label>Kategori</label>
                         <select class="form-control" id="txCategory"></select>
                     </div>
+                    <div class="form-group">
+                        <label>Keterangan</label>
+                        <input type="text" class="form-control" id="txName" required placeholder="Contoh: Makan Siang / Gaji Sampingan">
+                    </div>                                       
                     <div class="form-group" id="groupNeedWant">
                         <label>Tipe Prioritas</label>
                         <select class="form-control" id="txNeedType">
@@ -2261,18 +2355,18 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label>Tipe Alokasi</label>
-                            <input type="hidden" id="allocType" value="percent">
+                            <input type="hidden" id="allocType" value="fixed">
                             <div class="capsule-group" id="capsuleAllocType">
-                                <button type="button" class="capsule-btn active" data-val="percent" onclick="setAllocTypeCapsule('percent')">
-                                    <i class="fa-solid fa-percent"></i>
-                                </button>
-                                <button type="button" class="capsule-btn" data-val="fixed" onclick="setAllocTypeCapsule('fixed')">
+                                <button type="button" class="capsule-btn active" data-val="fixed" onclick="setAllocTypeCapsule('fixed')">
                                     <i class="fa-solid fa-rupiah-sign"></i>
+                                </button>
+                                <button type="button" class="capsule-btn" data-val="percent" onclick="setAllocTypeCapsule('percent')">
+                                    <i class="fa-solid fa-percent"></i>
                                 </button>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Nilai (% / Rp)</label>
+                            <label>Nominal/Nilai</label>
                             <input type="text" inputmode="numeric" class="form-control" id="allocVal" required placeholder="10">
                         </div>
                     </div>
@@ -2365,7 +2459,7 @@
 
     <script>
         const CATEGORIES_EXPENSE = ["Makanan", "Jajan", "Bensin", "Parkir", "Internet", "Listrik", "Air", "Sewa", "Keluarga", "Orang Tua", "Belanja", "Kesehatan", "Pendidikan", "Hiburan", "Fashion", "Donasi", "Tagihan", "Cicilan", "Tabungan", "Dana Darurat", "Berbagi & Sedekah", "Sedekah", "Zakat", "Lainnya"];
-        const CATEGORIES_INCOME = ["Gaji Utama", "Bonus", "Lembur", "Freelance", "Bisnis", "Hadiah", "Cashback", "Lainnya"];
+        const CATEGORIES_INCOME = ["Gaji Utama", "Lembur", "Gaji + Lembur", "Bonus", "Freelance", "Bisnis", "Hadiah", "Lainnya"];
         const DEDICATED_TAB_CATEGORIES = ["Uang Jajan", "Jajan", "Bensin", "Parkir", "Berbagi & Sedekah", "Sedekah", "Zakat"];
 
         const PALETTE_COLORS = ['#2563eb', '#10b981', '#f59e0b', '#7c3aed', '#06b6d4', '#ec4899', '#f97316', '#64748b'];
@@ -3109,7 +3203,7 @@
                 document.getElementById('btnDeleteAllocModal').style.display = 'none';
                 document.getElementById('formAlloc').reset();
                 document.getElementById('allocNameManualGroup').style.display = 'none';
-                setAllocTypeCapsule('percent');
+                setAllocTypeCapsule('fixed');
                 openModal('modalAlloc');
             });
 
@@ -3773,12 +3867,12 @@
                 const isDone = isAllocCompletedForActivePeriod(item);
 
                 const statusBadge = isDone
-                    ? `<span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; background:rgba(16, 185, 129, 0.15); color:var(--success); font-size:0.7rem;" title="Alokasi Selesai"><i class="fa-solid fa-check"></i></span>`
+                    ? `<span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; background:rgba(16, 185, 129, 0.15); color:var(--success); font-size:0.7rem;" title="Alokasi Selesai"><i class="fa-solid fa-check-circle"></i></span>`
                     : '';
 
                 const btnDoneHtml = isDone
-                    ? `<button class="btn btn-sm btn-success" style="white-space:nowrap;" onclick="toggleCompleteAlloc(${index})" title="Status Selesai (Klik untuk batalkan)"><i class="fa-solid fa-check-double"></i> Selesai</button>`
-                    : `<button class="btn btn-sm btn-primary" style="white-space:nowrap;" onclick="toggleCompleteAlloc(${index})" title="Tandai Selesai & Catat ke Riwayat Transaksi"><i class="fa-solid fa-check"></i> Selesai</button>`;
+                    ? `<button class="btn btn-sm btn-success" style="white-space:nowrap;" onclick="toggleCompleteAlloc(${index})" title="Status Selesai (Klik untuk batalkan)"><i class="fa-solid fa-square-check"></i> Selesai</button>`
+                    : `<button class="btn btn-sm btn-primary" style="white-space:nowrap;" onclick="toggleCompleteAlloc(${index})" title="Tandai Selesai & Catat ke Riwayat Transaksi"><i class="fa-regular fa-square"></i> Selesai</button>`;
 
                 tbody.innerHTML += `
                     <tr style="${isDone ? 'background: rgba(16, 185, 129, 0.04);' : ''}">
@@ -3999,37 +4093,80 @@
             }
             let zakatSurplus = Math.max(0, zakatBudget - zakatSpent);
 
-            let totalSurplus = snackSurplus + parkSurplus + fuelSurplus + sharingSurplus + zakatSurplus;
+            const surplusItems = [
+                { label: 'Sisa Uang Jajan', amount: snackSurplus, icon: 'fa-wallet', color: 'var(--primary)' },
+                { label: 'Sisa Parkir', amount: parkSurplus, icon: 'fa-square-parking', color: 'var(--info)' },
+                { label: 'Sisa Bensin', amount: fuelSurplus, icon: 'fa-gas-pump', color: 'var(--warning)' },
+                { label: 'Sisa Berbagi & Sedekah', amount: sharingSurplus, icon: 'fa-hand-holding-heart', color: 'var(--secondary)' },
+                { label: 'Sisa Zakat', amount: zakatSurplus, icon: 'fa-mosque', color: 'var(--success)' }
+            ].filter(item => item.amount > 0);
 
-            let messageHtml = `<p style="font-size:0.9rem; margin-bottom:1rem;">Apakah Anda yakin ingin menutup buku periode ini?</p>`;
+            const totalSurplus = surplusItems.reduce((sum, item) => sum + item.amount, 0);
+
+            let sav = appState.savings ? appState.savings.find(s => s.id === 's_main') : null;
+            let savBal = sav ? (sav.current || 0) : 0;
+            let efBal = (appState.emergencyFund && appState.emergencyFund.current) ? appState.emergencyFund.current : 0;
+
+            let messageHtml = `<div class="swal-modern-box">`;
+            messageHtml += `<p style="color:var(--text-muted); margin-bottom:0.9rem; line-height:1.45;"><i class="fa-solid fa-circle-info" style="color:var(--text-muted); margin-right:6px;"></i>Periode aktif akan diarsipkan ke dalam <strong>Laporan Bulanan</strong> dan log rutin akan direset untuk periode berikutnya.</p>`;
+            
             if (totalSurplus > 0) {
+                const itemsHtml = surplusItems.map(item => `
+                    <div class="surplus-list-item">
+                        <span style="display:flex; align-items:center; gap:8px; font-weight:600;">
+                            <i class="fa-solid ${item.icon}" style="color:${item.color}; width:16px; text-align:center;"></i>
+                            ${item.label}
+                        </span>
+                        <strong style="color:var(--success);">+${formatRp(item.amount)}</strong>
+                    </div>
+                `).join('');
+
                 messageHtml += `
-                    <div style="background:var(--primary-light); padding:1rem; border-radius:8px; text-align:left; margin-bottom:1rem; font-size:0.85rem;">
-                        <p style="font-weight:700; color:var(--primary); margin-bottom:0.4rem;"> Sisa Dana Keseluruhan: ${formatRp(totalSurplus)}</p>
-                        <ul style="margin-left:1.2rem; font-size:0.8rem; color:var(--text-muted);">
-                            <li>Sisa Jajan: ${formatRp(snackSurplus)}</li>
-                            <li>Sisa Parkir: ${formatRp(parkSurplus)}</li>
-                            <li>Sisa Bensin: ${formatRp(fuelSurplus)}</li>
-                            <li>Sisa Berbagi & Sedekah: ${formatRp(sharingSurplus)}</li>
-                            <li>Sisa Zakat: ${formatRp(zakatSurplus)}</li>
-                        </ul>
-                        <label style="display:block; margin-top:0.8rem; font-weight:700; color:var(--text-main);">Pilih Tujuan Mutasi Sisa Dana:</label>
-                        <select id="swalMutasiDest" class="form-control" style="margin-top:0.3rem;">
-                            <option value="Tabungan">Tabungan Utama</option>
-                            <option value="Dana Darurat">Dana Darurat</option>
-                        </select>
+                    <div class="surplus-highlight-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted);">Total Sisa Anggaran</span>
+                            <span class="badge badge-success">Siap Dimutasi</span>
+                        </div>
+                        <div style="font-size:1.4rem; font-weight:800; color:var(--primary); margin-top:0.2rem;">${formatRp(totalSurplus)}</div>
+                        <div class="surplus-list-grid">
+                            ${itemsHtml}
+                        </div>
+                    </div>
+
+                    <div style="margin-top:0.75rem;">
+                        <label style="display:block; font-size:0.825rem; font-weight:700; color:var(--text-main); margin-bottom:0.25rem;">Pilih Tujuan Mutasi Sisa Dana:</label>
+                        <input type="hidden" id="swalMutasiDest" value="Tabungan">
+                        <div class="source-cards-grid" id="mutasiDestCards">
+                            <div class="source-option-card selected" data-val="Tabungan" onclick="selectSwalSourceCard('mutasiDestCards', 'swalMutasiDest', 'Tabungan')">
+                                <i class="fa-solid fa-circle-check src-check"></i>
+                                <div class="src-title"><i class="fa-solid fa-piggy-bank" style="color:var(--primary);"></i> Tabungan</div>
+                                <div class="src-bal">${formatRp(savBal)}</div>
+                            </div>
+                            <div class="source-option-card" data-val="Dana Darurat" onclick="selectSwalSourceCard('mutasiDestCards', 'swalMutasiDest', 'Dana Darurat')">
+                                <i class="fa-solid fa-circle-check src-check"></i>
+                                <div class="src-title"><i class="fa-solid fa-shield-halved" style="color:var(--primary);"></i> Dana Darurat</div>
+                                <div class="src-bal" style="color:var(--primary);">${formatRp(efBal)}</div>
+                            </div>
+                        </div>
                     </div>
                 `;
             } else {
-                messageHtml += `<p style="font-size:0.8rem; color:var(--text-muted);">Tidak ada sisa dana rutin (Jajan, Bensin, Parkir, Sedekah, Zakat) untuk dimutasi.</p>`;
+                messageHtml += `
+                    <div style="background:var(--bg); border:1px dashed var(--border); border-radius:10px; padding:0.9rem; text-align:center; color:var(--text-muted); font-size:0.825rem;">
+                        <i class="fa-solid fa-check-circle" style="color:var(--success); font-size:1.2rem; display:block; margin-bottom:0.35rem;"></i>
+                        Seluruh anggaran rutin telah terpakai habis (tidak ada sisa dana yang perlu dimutasi).
+                    </div>
+                `;
             }
+            messageHtml += `</div>`;
 
             Swal.fire({
                 title: 'Tutup Buku Periode',
                 html: messageHtml,
                 showCancelButton: true,
-                confirmButtonText: 'Ya, Tutup Buku & Mutasi',
+                confirmButtonText: totalSurplus > 0 ? 'Tutup & Mutasi Dana' : '<i class="fa-solid fa-check"></i> Ya, Tutup Buku',
                 cancelButtonText: 'Batal',
+                confirmButtonColor: '#2563eb',
                 focusConfirm: false,
                 preConfirm: () => {
                     const selEl = document.getElementById('swalMutasiDest');
@@ -4113,63 +4250,95 @@
             });
         }
 
+        function selectSwalSourceCard(containerId, hiddenInputId, value) {
+            const hiddenInput = document.getElementById(hiddenInputId);
+            if (hiddenInput) hiddenInput.value = value;
+
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            container.querySelectorAll('.source-option-card').forEach(card => {
+                if (card.getAttribute('data-val') === value) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+        }
+
         function openModalCoverDeficit(targetCategory) {
             let sav = appState.savings ? appState.savings.find(s => s.id === 's_main') : null;
-            let savBal = sav ? sav.current : 0;
+            let savBal = sav ? (sav.current || 0) : 0;
             let efBal = (appState.emergencyFund && appState.emergencyFund.current) ? appState.emergencyFund.current : 0;
+
+            const defaultSource = (savBal <= 0 && efBal > 0) ? 'Dana Darurat' : 'Tabungan';
 
             Swal.fire({
                 title: `Cover Defisit ${targetCategory}`,
                 html: `
-                    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.75rem;">
-                        Pilih sumber dana untuk menutup defisit <strong>${targetCategory}</strong>:
-                    </p>
-                    <div class="form-group" style="text-align:left;">
-                        <label>Sumber Dana:</label>
-                        <select id="swalDeficitSource" class="form-control">
-                            <option value="Tabungan">Tabungan Utama (Saldo: ${formatRp(savBal)})</option>
-                            <option value="Dana Darurat">Dana Darurat (Saldo: ${formatRp(efBal)})</option>
-                        </select>
-                    </div>
-                    <div class="form-group" style="text-align:left;">
-                        <label>Nominal Dana yang Diambil (Rp):</label>
-                        <input type="text" inputmode="numeric" id="swalDeficitAmt" class="form-control currency-input" placeholder="Rp0">
-                    </div>
-                    <div class="form-group" style="text-align:left;">
-                        <label>Keterangan:</label>
-                        <input type="text" id="swalDeficitDesc" class="form-control" placeholder="Contoh: Cover Defisit ${targetCategory}">
+                    <div class="swal-modern-box">
+                        <p style="font-size:0.825rem; color:var(--text-muted); margin-bottom:0.9rem;">
+                            Pilih sumber dana cadangan untuk menambah anggaran <strong>${targetCategory}</strong> pada periode ini:
+                        </p>
+                        <div class="form-group" style="margin-bottom:1rem;">
+                            <label style="font-size:0.825rem; font-weight:700; margin-bottom:0.25rem;">Pilih Sumber Dana:</label>
+                            <input type="hidden" id="swalDeficitSource" value="${defaultSource}">
+                            <div class="source-cards-grid" id="deficitSourceCards">
+                                <div class="source-option-card ${defaultSource === 'Tabungan' ? 'selected' : ''}" data-val="Tabungan" onclick="selectSwalSourceCard('deficitSourceCards', 'swalDeficitSource', 'Tabungan')">
+                                    <i class="fa-solid fa-circle-check src-check"></i>
+                                    <div class="src-title"><i class="fa-solid fa-piggy-bank" style="color:var(--primary);"></i> Tabungan</div>
+                                    <div class="src-bal">${formatRp(savBal)}</div>
+                                </div>
+                                <div class="source-option-card ${defaultSource === 'Dana Darurat' ? 'selected' : ''}" data-val="Dana Darurat" onclick="selectSwalSourceCard('deficitSourceCards', 'swalDeficitSource', 'Dana Darurat')">
+                                    <i class="fa-solid fa-circle-check src-check"></i>
+                                    <div class="src-title"><i class="fa-solid fa-shield-halved" style="color:var(--success);"></i> Dana Darurat</div>
+                                    <div class="src-bal" style="color:var(--success);">${formatRp(efBal)}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0.25rem;">
+                            <label style="font-size:0.825rem; font-weight:700;">Nominal Dana yang Diambil (Rp):</label>
+                            <input type="text" inputmode="numeric" id="swalDeficitAmt" class="form-control currency-input" placeholder="Rp0" style="font-size:1.05rem; font-weight:700; padding:0.75rem 0.9rem;">
+                        </div>
                     </div>
                 `,
                 showCancelButton: true,
-                confirmButtonText: 'Ambil Dana',
+                confirmButtonText: 'Ambil & Tambah Anggaran',
                 cancelButtonText: 'Batal',
+                confirmButtonColor: '#f58232',
                 focusConfirm: false,
                 preConfirm: () => {
-                    return {
-                        source: document.getElementById('swalDeficitSource').value,
-                        amt: parseRp(document.getElementById('swalDeficitAmt').value),
-                        desc: document.getElementById('swalDeficitDesc').value || `Cover Defisit ${targetCategory}`
-                    };
+                    const source = document.getElementById('swalDeficitSource').value;
+                    const amt = parseRp(document.getElementById('swalDeficitAmt').value);
+                    if (!amt || amt <= 0) {
+                        Swal.showValidationMessage('Masukkan nominal dana yang valid terlebih dahulu');
+                        return false;
+                    }
+                    const availableBal = source === 'Tabungan' ? savBal : efBal;
+                    if (amt > availableBal) {
+                        Swal.showValidationMessage(`Saldo ${source} tidak mencukupi (${formatRp(availableBal)})`);
+                        return false;
+                    }
+                    return { source, amt };
                 }
             }).then((res) => {
-                if (res.isConfirmed && res.value.amt > 0) {
+                if (res.isConfirmed && res.value && res.value.amt > 0) {
                     const amt = res.value.amt;
                     const sourceType = res.value.source;
                     const today = getTodayStr();
-
-                    let availableBal = sourceType === 'Tabungan' ? savBal : efBal;
-                    if (amt > availableBal) {
-                        Swal.fire('Gagal', `Saldo ${sourceType} tidak mencukupi (${formatRp(availableBal)}).`, 'error');
-                        return;
-                    }
+                    const autoDesc = `Penambahan anggaran ${targetCategory}`;
 
                     if (sourceType === 'Tabungan') {
+                        if (!sav) {
+                            sav = { id: 's_main', name: 'Alokasi Tabungan Utama', current: 0, history: [] };
+                            appState.savings.unshift(sav);
+                        }
                         sav.current -= amt;
                         if (!sav.history) sav.history = [];
                         sav.history.unshift({
                             id: 'def_' + Date.now(),
                             date: today,
-                            desc: `[Cover Defisit ${targetCategory}] ${res.value.desc}`,
+                            desc: `[Cover Defisit ${targetCategory}]`,
                             amount: amt,
                             balanceAfter: sav.current
                         });
@@ -4179,7 +4348,7 @@
                         appState.emergencyFund.history.unshift({
                             id: 'def_' + Date.now(),
                             date: today,
-                            desc: `[Cover Defisit ${targetCategory}] ${res.value.desc}`,
+                            desc: `[Cover Defisit ${targetCategory}]`,
                             amount: amt,
                             balanceAfter: appState.emergencyFund.current
                         });
@@ -4188,7 +4357,7 @@
                     appState.transactions.push({
                         id: 'def_tx_' + Date.now(),
                         type: 'income',
-                        name: `[Cover Defisit ${targetCategory}] Ambil dari ${sourceType} (${res.value.desc})`,
+                        name: `[Cover Defisit ${targetCategory}] Ambil dari ${sourceType}`,
                         amount: amt,
                         date: today,
                         category: targetCategory,
@@ -4495,9 +4664,9 @@
                 btnFinal.innerHTML = '<i class="fa-solid fa-lock-open"></i> Buka Kembali Laporan';
             } else {
                 badge.className = 'badge badge-warning';
-                badge.innerText = 'Dalam Proses Input';
+                badge.innerHTML = '<i class="fa-solid fa-circle-info"></i> Dalam Proses Input';
                 btnFinal.className = 'btn btn-success';
-                btnFinal.innerHTML = '<i class="fa-solid fa-circle-check"></i> Akhiri & Simpan Laporan Hari Ini';
+                btnFinal.innerHTML = '<i class="fa-solid fa-check-to-slot"></i> Akhiri & Simpan Laporan';
             }
         }
 
@@ -5372,7 +5541,7 @@
                     labels: ['Bln-5', 'Bln-4', 'Bln-3', 'Bln-2', 'Bulan Lalu', 'Bulan Ini'],
                     datasets: [
                         {
-                            label: 'Net Tabungan',
+                            label: 'Tabungan',
                             data: [0, 0, 0, 0, 0, 0],
                             borderColor: '#2563eb',
                             backgroundColor: 'rgba(37, 99, 235, 0.1)',
@@ -5380,7 +5549,7 @@
                             tension: 0.3
                         },
                         {
-                            label: 'Net Dana Darurat',
+                            label: 'Dana Darurat',
                             data: [0, 0, 0, 0, 0, 0],
                             borderColor: '#10b981',
                             backgroundColor: 'rgba(16, 185, 129, 0.1)',
