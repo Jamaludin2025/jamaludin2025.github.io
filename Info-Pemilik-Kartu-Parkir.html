@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Info Pemilik Kartu Parkir - PT Musashi Auto Parts Indonesia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef6ff',
+              100: '#d9eaff',
+              500: '#1d75f0',
+              600: '#0f5fd4',
+              700: '#0c4cab',
+            }
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -10px rgba(15, 23, 42, 0.08)',
+            'card-id': '0 20px 40px -15px rgba(15, 95, 212, 0.18)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .perspective-container {
+      perspective: 1200px;
+    }
+
+    .card-flipper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 680 / 1060;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card-flipper.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.5rem;
+      overflow: hidden;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    @keyframes scanBeamSweep {
+      0% {
+        top: 8%;
+      }
+      50% {
+        top: 90%;
+      }
+      100% {
+        top: 8%;
+      }
+    }
+
+    .scan-beam-line {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      height: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.15), #38bdf8, #ffffff, #38bdf8, rgba(56, 189, 248, 0.15));
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.95);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scan-beam-line.is-active {
+      opacity: 1;
+      animation: scanBeamSweep 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-brand-100 selection:text-brand-700 min-h-screen flex flex-col transition-colors duration-300">
+
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
+    <div class="max-w-lg mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-display font-extrabold text-sm shadow-sm">
+          M
+        </div>
+        <div>
+          <p class="font-display font-bold text-xs sm:text-sm text-slate-900 dark:text-white leading-tight tracking-tight">
+            PT Musashi Auto Parts Indonesia
+          </p>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-tight">
+            Identitas Kartu Parkir Motor
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-change-nrp" onclick="openNrpGate()" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-brand-50 hover:bg-brand-100 dark:bg-brand-500/15 dark:hover:bg-brand-500/25 text-brand-700 dark:text-sky-300 border border-brand-200/80 dark:border-brand-500/30 transition-all active:scale-95">
+          <span>Ganti NRP</span>
+        </button>
+
+        <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Ubah Tema Tampilan" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition-all active:scale-95">
+          <svg id="theme-icon-moon" class="w-3.5 h-3.5 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <svg id="theme-icon-sun" class="hidden w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span id="theme-toggle-label">Gelap</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-lg w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <div id="view-nrp-entry" class="space-y-5">
+      <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-soft p-5 sm:p-6 space-y-5 transition-colors">
+        <div class="pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-sky-400">Verifikasi NRP</span>
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
+              Pencocokan Data
+            </span>
+          </div>
+          <h1 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Masukkan atau Pindai NRP Pemilik
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+            Ketik nomor NRP secara manual atau pindai kode QR untuk langsung menampilkan informasi pemilik.
+          </p>
+        </div>
+
+        <div class="inline-flex p-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 w-full">
+          <button type="button" id="mode-manual-btn" onclick="switchNrpMode('manual')" class="flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-all duration-200 bg-white dark:bg-slate-700 text-brand-600 dark:text-sky-400 shadow-sm">
+            Input Manual
+          </button>
+          <button type="button" id="mode-scan-btn" onclick="switchNrpMode('scan')" class="flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+            Pindai Kode QR
+          </button>
+        </div>
+
+        <div id="nrp-manual-panel" class="space-y-4">
+          <div>
+            <label for="nrp-lookup-input" class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+              Nomor Registrasi Pegawai (NRP) <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="nrp-lookup-input" inputmode="numeric" placeholder="Contoh: 2104892" onkeydown="if(event.key==='Enter') lookupOwnerByNrp()" class="w-full py-3 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 transition-colors" />
+          </div>
+
+          <button type="button" id="btn-lookup-nrp" onclick="lookupOwnerByNrp()" class="w-full py-3.5 px-5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-display font-bold text-sm shadow-md shadow-brand-600/20 transition-all flex items-center justify-center gap-2">
+            <span id="btn-lookup-label">Cek & Tampilkan Informasi</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.5 5.5a7.5 7.5 0 0011.15 11.15z" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="nrp-scan-panel" class="hidden space-y-4">
+          <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 dark:border-slate-700 aspect-[4/3] flex items-center justify-center select-none">
+            <video id="nrp-scan-video" class="w-full h-full object-cover hidden" playsinline webkit-playsinline muted autoplay></video>
+            <div id="nrp-scan-reticle" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center z-10">
+              <div class="relative w-48 h-48 rounded-2xl border-2 border-sky-400 shadow-[0_0_0_9999px_rgba(2,6,23,0.45)] overflow-hidden">
+                <span class="absolute top-0 left-0 w-5 h-5 border-t-4 border-l-4 border-sky-300 rounded-tl-lg"></span>
+                <span class="absolute top-0 right-0 w-5 h-5 border-t-4 border-r-4 border-sky-300 rounded-tr-lg"></span>
+                <span class="absolute bottom-0 left-0 w-5 h-5 border-b-4 border-l-4 border-sky-300 rounded-bl-lg"></span>
+                <span class="absolute bottom-0 right-0 w-5 h-5 border-b-4 border-r-4 border-sky-300 rounded-br-lg"></span>
+                <div id="nrp-scan-beam" class="scan-beam-line"></div>
+              </div>
+            </div>
+            <div id="nrp-scan-placeholder" class="p-5 text-center space-y-2 z-10">
+              <div class="w-11 h-11 rounded-2xl bg-brand-500/20 text-sky-400 flex items-center justify-center mx-auto">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                </svg>
+              </div>
+              <p class="text-xs font-semibold text-white">Pemindai Kode QR Otomatis</p>
+              <p id="nrp-scan-status" class="text-[11px] text-slate-300">Mengaktifkan kamera...</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center justify-center pt-1 gap-2">
+            <button
+              type="button"
+              id="btn-shutter-scan"
+              aria-label="Tekan atau tahan tombol shutter untuk memindai QR"
+              onpointerdown="handleShutterPressStart(event)"
+              onpointerup="handleShutterPressEnd(event)"
+              onpointercancel="handleShutterPressEnd(event)"
+              onpointerleave="handleShutterPressEnd(event)"
+              oncontextmenu="return false;"
+              class="relative w-20 h-20 rounded-full p-1.5 bg-white dark:bg-slate-800 border-2 border-sky-400/90 shadow-lg shadow-brand-600/20 flex items-center justify-center transition-transform duration-150 active:scale-95 touch-none select-none cursor-pointer"
+            >
+              <span id="shutter-inner-disc" class="w-full h-full rounded-full bg-brand-600 hover:bg-brand-700 flex items-center justify-center transition-all duration-150">
+                <span class="w-4 h-4 rounded-sm bg-white/95 transition-all duration-150" id="shutter-center-glyph"></span>
+              </span>
+            </button>
+            <p id="shutter-hint-text" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              Tekan & tahan tombol shutter untuk memindai
+            </p>
+          </div>
+        </div>
+
+        <div id="nrp-feedback-box" class="hidden p-3.5 rounded-2xl border text-xs font-semibold flex items-start gap-2.5">
+          <span id="nrp-feedback-dot" class="w-2 h-2 rounded-full mt-1 shrink-0"></span>
+          <span id="nrp-feedback-text"></span>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-main" class="hidden space-y-5">
+
+      <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-soft p-5 sm:p-6 transition-colors">
+        <div class="flex flex-col items-center">
+          <div class="w-full max-w-[270px] sm:max-w-[290px] mx-auto perspective-container">
+            <div id="card-flipper" class="card-flipper cursor-pointer" onclick="toggleCardSide()" title="Ketuk untuk membalik kartu">
+
+              <div class="card-face bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-card-id">
+                <canvas id="parking-front-canvas" width="680" height="1060" class="w-full h-full block"></canvas>
+              </div>
+
+              <div class="card-face card-back bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-card-id">
+                <canvas id="parking-back-canvas" width="680" height="1060" class="w-full h-full block"></canvas>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="inline-flex p-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 mt-5 w-full max-w-[270px]">
+            <button type="button" id="btn-front" onclick="setCardSide('front')" class="flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-all duration-200 bg-white dark:bg-slate-700 text-brand-600 dark:text-sky-400 shadow-sm">
+              Sisi Depan
+            </button>
+            <button type="button" id="btn-back" onclick="setCardSide('back')" class="flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+              Sisi Belakang
+            </button>
+          </div>
+
+          <button type="button" onclick="toggleCardSide()" class="mt-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:text-sky-400 transition-colors py-1 px-3 rounded-full hover:bg-brand-50 dark:hover:bg-slate-800">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Ketuk kartu untuk membalikkan sisi</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-soft p-5 sm:p-6 transition-colors">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-sky-400">Informasi Pemilik Kartu</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Terverifikasi
+          </span>
+        </div>
+
+        <div class="flex items-center gap-4 p-4 rounded-2xl bg-gradient-to-br from-slate-50 via-white to-brand-50/40 dark:from-slate-800/80 dark:via-slate-800/60 dark:to-brand-500/10 border border-slate-200/80 dark:border-slate-700/80">
+          <div class="relative shrink-0">
+            <div class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl p-0.5 bg-gradient-to-tr from-brand-500 to-sky-300 shadow-sm">
+              <div class="w-full h-full rounded-[14px] bg-white dark:bg-slate-800 overflow-hidden flex items-center justify-center">
+                <img id="owner-profile-img" src="" alt="Foto Pemilik" class="hidden w-full h-full object-cover object-center" />
+                <div id="owner-profile-fallback" class="w-full h-full bg-brand-50 dark:bg-slate-700 text-brand-600 dark:text-sky-400 flex items-center justify-center font-display font-extrabold text-xl">
+                  M
+                </div>
+              </div>
+            </div>
+            <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-800 flex items-center justify-center text-white">
+              <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+              </svg>
+            </span>
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="info-name" class="font-display text-lg font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
+                -
+              </h2>
+              <span id="info-nrp" class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-200/75 dark:bg-slate-700/80 text-[11px] font-mono font-bold text-slate-700 dark:text-slate-200 shrink-0">
+                NRP • -
+              </span>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-1.5">
+              <span id="info-dept" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-500/15 border border-brand-100 dark:border-brand-500/30 text-brand-700 dark:text-sky-300 text-[11px] font-semibold">
+                <svg class="w-3 h-3 text-brand-600 dark:text-sky-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                <span>-</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-soft p-5 sm:p-6 space-y-4 transition-colors">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-sky-400">Opsi Pengembalian Kartu</span>
+          <h3 class="font-display text-base font-bold text-slate-900 dark:text-white mt-0.5">
+            Bagaimana Anda ingin mengembalikannya?
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+            Terima kasih banyak sudah menemukan kartu ini. Silakan pilih salah satu cara pengembalian yang paling nyaman untuk Anda:
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="navigateToView('direct')" class="group text-left p-4 rounded-2xl bg-brand-50/70 hover:bg-brand-100/80 dark:bg-brand-500/10 dark:hover:bg-brand-500/20 border border-brand-200/80 dark:border-brand-500/30 transition-all active:scale-[0.98] flex flex-col justify-between h-full">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-xs">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
+                </div>
+                <svg class="w-4 h-4 text-brand-600 dark:text-sky-400 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
+              <h4 class="font-display font-bold text-xs sm:text-sm text-slate-900 dark:text-white leading-snug">
+                Kembalikan Secara Langsung
+              </h4>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Isi lokasi penemuan kartu dan kirim via WhatsApp untuk janjian bertemu langsung.
+              </p>
+            </div>
+            <span class="mt-3 inline-flex items-center text-[11px] font-bold text-brand-600 dark:text-sky-400">
+              Isi Form & Chat &rarr;
+            </span>
+          </button>
+
+          <button type="button" onclick="navigateToView('security')" class="group text-left p-4 rounded-2xl bg-slate-50 hover:bg-slate-100/90 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700 transition-all active:scale-[0.98] flex flex-col justify-between h-full">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-9 h-9 rounded-xl bg-slate-800 dark:bg-slate-700 text-white flex items-center justify-center shadow-xs">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                </div>
+                <svg class="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
+              <h4 class="font-display font-bold text-xs sm:text-sm text-slate-900 dark:text-white leading-snug">
+                Titip di Security
+              </h4>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Pilihan praktis jika Anda sedang terburu-buru atau belum memiliki waktu bertemu pemilik.
+              </p>
+            </div>
+            <span class="mt-3 inline-flex items-center text-[11px] font-bold text-slate-700 dark:text-slate-300">
+              Lihat Info Posko &rarr;
+            </span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <div id="view-direct" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="navigateToView('main')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-2xs transition-all active:scale-95">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Kembali</span>
+        </button>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-sky-400">Opsi 1 • Bertemu Langsung</span>
+      </div>
+
+      <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-soft p-5 sm:p-6 space-y-5 transition-colors">
+        <div class="pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="w-11 h-11 rounded-2xl bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-sky-400 flex items-center justify-center mb-3">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <h2 class="font-display text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Kembalikan Secara Langsung
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+            Lengkapi detail di bawah ini agar pemilik kartu tahu di mana kartu ditemukan serta rencana lokasi dan waktu penyerahannya.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label for="found-location-select" class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+              1. Lokasi Penemuan Kartu <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <select id="found-location-select" onchange="handleLocationDropdownChange()" class="w-full appearance-none py-3 pl-4 pr-10 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 transition-colors cursor-pointer">
+                <option value="" selected disabled>-- Pilih lokasi penemuan kartu --</option>
+                <option value="Area Parkir Motor Utama">Area Parkir Motor Utama</option>
+                <option value="Pos Security Gerbang Utama">Pos Security Gerbang Utama</option>
+                <option value="Kantin Karyawan">Kantin Karyawan</option>
+                <option value="Area Locker Room / Ruang Ganti">Area Locker Room / Ruang Ganti</option>
+                <option value="Area Produksi / Workshop">Area Produksi / Workshop</option>
+                <option value="Jalan Kawasan EJIP">Jalan Kawasan EJIP</option>
+                <option value="Lainnya">Lokasi Lainnya...</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-500 dark:text-slate-400">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+
+            <div id="custom-location-wrapper" class="hidden mt-2.5">
+              <input type="text" id="custom-location-input" placeholder="Tuliskan detail lokasi penemuan kartu..." class="w-full py-2.5 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500 transition-colors" />
+            </div>
+          </div>
+
+          <div>
+            <label for="return-location-select" class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+              2. Rencana Lokasi Pengembalian <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <select id="return-location-select" onchange="handleReturnLocationDropdownChange()" class="w-full appearance-none py-3 pl-4 pr-10 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 transition-colors cursor-pointer">
+                <option value="" selected disabled>-- Pilih rencana lokasi pengembalian --</option>
+                <option value="Area Parkir Motor Utama">Area Parkir Motor Utama</option>
+                <option value="Pos Security Gerbang Utama">Pos Security Gerbang Utama</option>
+                <option value="Kantin Karyawan">Kantin Karyawan</option>
+                <option value="Area Locker Room / Ruang Ganti">Area Locker Room / Ruang Ganti</option>
+                <option value="Area Produksi / Workshop">Area Produksi / Workshop</option>
+                <option value="Lainnya">Lokasi Lainnya...</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-500 dark:text-slate-400">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+
+            <div id="custom-return-location-wrapper" class="hidden mt-2.5">
+              <input type="text" id="custom-return-location-input" placeholder="Tuliskan detail rencana lokasi pengembalian..." class="w-full py-2.5 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500 transition-colors" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+              3. Waktu Bertemu (Tanggal & Jam) <span class="text-rose-500">*</span>
+            </label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <input type="date" id="handoff-date-input" aria-label="Tanggal Bertemu" class="w-full py-3 px-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 transition-colors" />
+              </div>
+              <div>
+                <input type="time" id="handoff-time-input" aria-label="Jam Bertemu" class="w-full py-3 px-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 transition-colors" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button type="button" onclick="sendFoundLocationWA()" class="w-full py-3.5 px-5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-display font-bold text-sm shadow-md shadow-brand-600/20 transition-all flex items-center justify-center gap-2.5">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+            </svg>
+            <span>Hubungi Pemilik via WhatsApp</span>
+          </button>
+          <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-2.5">
+            Semua isian di atas wajib dilengkapi sebelum masuk ke WhatsApp.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-security" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="navigateToView('main')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-2xs transition-all active:scale-95">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Kembali</span>
+        </button>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Opsi 2 • Titip Security</span>
+      </div>
+
+      <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-soft p-5 sm:p-6 space-y-5 transition-colors">
+        <div class="pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 flex items-center justify-center mb-3">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h2 class="font-display text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Titip Kartu di Pos Security
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+            Pilih pos penjagaan tempat Anda menitipkan kartu serta lokasi penemuan kartu sebelum mengabari pemilik.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">
+              1. Pilih Pos Tempat Penitipan <span class="text-rose-500">*</span>
+            </label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="sec-post-btn-gate" onclick="selectSecurityPost('Pos Security Gerbang Utama')" class="text-left p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-brand-400 transition-all active:scale-[0.98] flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="w-7 h-7 rounded-xl bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                  </span>
+                  <span id="sec-post-check-gate" class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center"></span>
+                </div>
+                <p class="font-display font-bold text-xs text-slate-900 dark:text-white leading-snug">
+                  Pos Security Gerbang Utama
+                </p>
+              </button>
+
+              <button type="button" id="sec-post-btn-parking" onclick="selectSecurityPost('Pos Parkir Motor')" class="text-left p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-brand-400 transition-all active:scale-[0.98] flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="w-7 h-7 rounded-xl bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 17a2 2 0 104 0 2 2 0 00-4 0zm10 0a2 2 0 104 0 2 2 0 00-4 0zM9 17h6m-9-4l2-5h5l3 5m-8 0h8m1-5h2" />
+                    </svg>
+                  </span>
+                  <span id="sec-post-check-parking" class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center"></span>
+                </div>
+                <p class="font-display font-bold text-xs text-slate-900 dark:text-white leading-snug">
+                  Pos Parkir Motor
+                </p>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="sec-found-location-select" class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+              2. Lokasi Penemuan Kartu <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <select id="sec-found-location-select" onchange="handleSecLocationDropdownChange()" class="w-full appearance-none py-3 pl-4 pr-10 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 transition-colors cursor-pointer">
+                <option value="" selected disabled>-- Pilih lokasi penemuan kartu --</option>
+                <option value="Area Parkir Motor Utama">Area Parkir Motor Utama</option>
+                <option value="Pos Security Gerbang Utama">Pos Security Gerbang Utama</option>
+                <option value="Kantin Karyawan">Kantin Karyawan</option>
+                <option value="Area Locker Room / Ruang Ganti">Area Locker Room / Ruang Ganti</option>
+                <option value="Area Produksi / Workshop">Area Produksi / Workshop</option>
+                <option value="Jalan Kawasan EJIP">Jalan Kawasan EJIP</option>
+                <option value="Lainnya">Lokasi Lainnya...</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-500 dark:text-slate-400">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+
+            <div id="sec-custom-location-wrapper" class="hidden mt-2.5">
+              <input type="text" id="sec-custom-location-input" placeholder="Tuliskan detail lokasi penemuan kartu..." class="w-full py-2.5 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500 transition-colors" />
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-2.5">
+          <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200">Panduan Singkat Penitipan:</h4>
+          <ul class="space-y-2 text-[11px] text-slate-600 dark:text-slate-300">
+            <li class="flex items-start gap-2">
+              <span class="w-4 h-4 rounded-full bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-sky-300 font-display font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span>Serahkan kartu ke petugas Security sesuai pos yang Anda pilih di atas.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-4 h-4 rounded-full bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-sky-300 font-display font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span>Sebutkan nama pemilik <strong id="security-owner-name" class="text-slate-800 dark:text-slate-100">-</strong> (<span id="security-owner-nrp" class="font-mono">NRP: -</span>).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-4 h-4 rounded-full bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-sky-300 font-display font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span>Klik tombol WhatsApp di bawah untuk mengabari pemilik secara otomatis.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="pt-1">
+          <button type="button" onclick="sendSecurityDropoffWA()" class="w-full py-3.5 px-5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-display font-bold text-sm shadow-md shadow-brand-600/20 transition-all flex items-center justify-center gap-2.5">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+            </svg>
+            <span>Kabari Pemilik Sudah Dititip (WA)</span>
+          </button>
+          <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-2.5">
+            Pilih pos penitipan dan lokasi penemuan terlebih dahulu sebelum mengirim WA.
+          </p>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="max-w-lg w-full mx-auto px-4 sm:px-6 py-6 text-center">
+    <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+      Sistem Identifikasi Kartu Parkir • PT Musashi Auto Parts Indonesia
+    </p>
+  </footer>
+
+  <div id="toast-notification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-4 pointer-events-none transition-all duration-300">
+    <div class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+      <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-message">Berhasil</span>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBdt-2IQflUWNx3sdI1QHPMe1vAzsXAZcY",
+      authDomain: "ajproject-log.firebaseapp.com",
+      databaseURL: "https://ajproject-log-default-rtdb.firebaseio.com",
+      projectId: "ajproject-log",
+      storageBucket: "ajproject-log.appspot.com",
+      messagingSenderId: "113688767697",
+      appId: "1:113688767697:web:ca9ad012667acb7474a9f0"
+    };
+
+    const CARD_FRONT_TEMPLATE_IMAGE_URL = "https://res.cloudinary.com/dz4w1sqiv/image/upload/v1798290847/IINFO_PEMILIK_20261226_194259_0000_w8sppm.png";
+    const CARD_BACK_TEMPLATE_IMAGE_URL = "https://res.cloudinary.com/dz4w1sqiv/image/upload/v1798290847/IINFO_PEMILIK_20261226_194259_0001_pbmlyj.png";
+
+    const CARD_TEMPLATE_CONFIG = {
+      qr: {
+        x: 245,
+        y: 392,
+        size: 190
+      },
+      nrp: {
+        x: 340,
+        y: 630,
+        size: 25,
+        color: "#0f172a",
+        prefix: ""
+      }
+    };
+
+    const CARD_CONFIG = {
+      ownerName: "",
+      nrp: "",
+      department: "",
+      cardNumber: "",
+      plateNumber: "",
+      whatsappNumber: "",
+      profileImageUrl: "",
+      frontCardImageUrl: CARD_FRONT_TEMPLATE_IMAGE_URL,
+      backCardImageUrl: CARD_BACK_TEMPLATE_IMAGE_URL
+    };
+
+    let dbRef = null;
+    let isCardFlipped = false;
+    let toastTimer = null;
+    let selectedSecurityPost = "";
+    let scanStream = null;
+    let scanLoopId = null;
+    let barcodeDetector = null;
+    let isScannerReady = false;
+    let isShutterHolding = false;
+    let isHandlingScanHit = false;
+    const scanWorkCanvas = document.createElement('canvas');
+
+    function initFirebaseDb() {
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        dbRef = firebase.database().ref('musashi_parking_owners');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function setSafeText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function normalizeNrp(raw) {
+      return String(raw || '').replace(/[^a-zA-Z0-9]/g, '').trim();
+    }
+
+    function extractNrpFromQrPayload(rawPayload) {
+      const text = String(rawPayload || '').trim();
+      if (!text) return "";
+
+      try {
+        const parsed = new URL(text);
+        const paramNrp = parsed.searchParams.get('nrp') || parsed.searchParams.get('id');
+        if (paramNrp) return normalizeNrp(paramNrp);
+      } catch (_) {
+        // Bukan URL
+      }
+
+      const match = text.match(/(?:nrp[:=\s-]*)?([0-9]{4,12})/i);
+      if (match && match[1]) return normalizeNrp(match[1]);
+      return normalizeNrp(text);
+    }
+
+    function normalizeWhatsApp(raw) {
+      let digits = String(raw || '').replace(/[^0-9]/g, '');
+      if (digits.startsWith('0')) {
+        digits = '62' + digits.slice(1);
+      }
+      return digits;
+    }
+
+    function ensureScriptLoaded(src) {
+      return new Promise(function (resolve) {
+        if (document.querySelector(`script[src="${src}"]`)) {
+          resolve(true);
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = function () { resolve(true); };
+        s.onerror = function () { resolve(false); };
+        document.head.appendChild(s);
+      });
+    }
+
+    async function loadImageElement(src) {
+      if (!src) return null;
+
+      const tryImg = (url, useCors) => new Promise(function (resolve) {
+        const img = new Image();
+        if (useCors) img.crossOrigin = "anonymous";
+        img.onload = function () { resolve(img); };
+        img.onerror = function () { resolve(null); };
+        img.src = url;
+      });
+
+      const directImg = await tryImg(src, true);
+      if (directImg) return directImg;
+
+      try {
+        const resp = await fetch(src, { mode: 'cors' });
+        if (resp.ok) {
+          const blob = await resp.blob();
+          const objUrl = URL.createObjectURL(blob);
+          const blobImg = await tryImg(objUrl, false);
+          if (blobImg) return blobImg;
+        }
+      } catch (_) {
+        // Fallback tanpa CORS
+      }
+
+      return await tryImg(src, false);
+    }
+
+    function buildLocalQrMatrix(text) {
+      const bytes = new TextEncoder().encode(text);
+      const capacities = [
+        { version: 1, size: 21, totalData: 19, ecWords: 7 },
+        { version: 2, size: 25, totalData: 34, ecWords: 10 },
+        { version: 3, size: 29, totalData: 55, ecWords: 15 },
+        { version: 4, size: 33, totalData: 80, ecWords: 20 }
+      ];
+
+      const cap = capacities.find(c => bytes.length + 3 <= c.totalData);
+      if (!cap) return null;
+
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      };
+
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, 8);
+      for (const b of bytes) pushBits(b, 8);
+      const maxBits = cap.totalData * 8;
+      pushBits(0, Math.min(4, maxBits - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataCodewords = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let v = 0;
+        for (let j = 0; j < 8; j++) v = (v << 1) | (bits[i + j] || 0);
+        dataCodewords.push(v);
+      }
+      const padBytes = [0xEC, 0x11];
+      let pIdx = 0;
+      while (dataCodewords.length < cap.totalData) {
+        dataCodewords.push(padBytes[pIdx % 2]);
+        pIdx++;
+      }
+
+      const gfExp = new Array(512);
+      const gfLog = new Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        gfExp[i] = x;
+        gfLog[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11D;
+      }
+      for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
+
+      const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : gfExp[(gfLog[a] + gfLog[b]) % 255];
+
+      let gen = [1];
+      for (let i = 0; i < cap.ecWords; i++) {
+        const next = new Array(gen.length + 1).fill(0);
+        const factor = gfExp[i];
+        for (let j = 0; j < gen.length; j++) {
+          next[j] ^= gen[j];
+          next[j + 1] ^= gfMul(gen[j], factor);
+        }
+        gen = next;
+      }
+
+      const ecc = new Array(cap.ecWords).fill(0);
+      for (const cw of dataCodewords) {
+        const lead = cw ^ ecc[0];
+        ecc.shift();
+        ecc.push(0);
+        for (let i = 0; i < cap.ecWords; i++) {
+          ecc[i] ^= gfMul(gen[i + 1], lead);
+        }
+      }
+
+      const finalCodewords = dataCodewords.concat(ecc);
+      const size = cap.size;
+      const matrix = Array.from({ length: size }, () => Array(size).fill(null));
+      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+      const placeFinder = (r0, c0) => {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r, cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            matrix[rr][cc] = inBox && (isBorder || isCenter);
+            reserved[rr][cc] = true;
+          }
+        }
+      };
+
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        const bit = i % 2 === 0;
+        matrix[6][i] = bit;
+        matrix[i][6] = bit;
+        reserved[6][i] = true;
+        reserved[i][6] = true;
+      }
+
+      if (cap.version >= 2) {
+        const ap = size - 7;
+        for (let r = -2; r <= 2; r++) {
+          for (let c = -2; c <= 2; c++) {
+            const dark = Math.max(Math.abs(r), Math.abs(c)) === 2 || (r === 0 && c === 0);
+            matrix[ap + r][ap + c] = dark;
+            reserved[ap + r][ap + c] = true;
+          }
+        }
+      }
+
+      for (let i = 0; i < 9; i++) {
+        if (i < size) {
+          reserved[8][i] = true;
+          reserved[i][8] = true;
+        }
+      }
+      for (let i = 0; i < 7; i++) {
+        reserved[size - 1 - i][8] = true;
+        reserved[8][size - 1 - i] = true;
+      }
+      matrix[size - 8][8] = true;
+
+      let bitIdx = 0;
+      const totalBits = finalCodewords.length * 8;
+      let upward = true;
+      for (let col = size - 1; col > 0; col -= 2) {
+        if (col === 6) col = 5;
+        for (let rowOffset = 0; rowOffset < size; rowOffset++) {
+          const row = upward ? (size - 1 - rowOffset) : rowOffset;
+          for (let cOff = 0; cOff < 2; cOff++) {
+            const c = col - cOff;
+            if (reserved[row][c]) continue;
+            const val = bitIdx < totalBits ? ((finalCodewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1) === 1 : false;
+            matrix[row][c] = val ^ ((row + c) % 2 === 0);
+            bitIdx++;
+          }
+        }
+        upward = !upward;
+      }
+
+      const fmtBits = 0x5412;
+      const getFmtBit = (i) => ((fmtBits >> (14 - i)) & 1) === 1;
+      const coordsA = [[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[7,8],[8,8],[8,7],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0]];
+      coordsA.forEach(([r, c], i) => { matrix[r][c] = getFmtBit(i); });
+      for (let i = 0; i < 7; i++) matrix[size - 1 - i][8] = getFmtBit(i);
+      for (let i = 0; i < 8; i++) matrix[8][size - 8 + i] = getFmtBit(7 + i);
+
+      return { size, matrix };
+    }
+
+    function drawRoundedRectPath(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function fitTextToMaxWidth(ctx, text, maxWidth, fontWeight, fontFamily, startSize) {
+      let size = startSize;
+      ctx.font = `${fontWeight} ${size}px ${fontFamily}`;
+      while (size > 14 && ctx.measureText(text).width > maxWidth) {
+        size -= 2;
+        ctx.font = `${fontWeight} ${size}px ${fontFamily}`;
+      }
+    }
+
+    async function createQrCanvasFromNrp(nrpValue, size) {
+      const nrpText = normalizeNrp(nrpValue);
+      if (!nrpText) return null;
+
+      const targetSize = Math.max(240, size * 2);
+      const qrCanvas = document.createElement('canvas');
+      qrCanvas.width = targetSize;
+      qrCanvas.height = targetSize;
+      const qctx = qrCanvas.getContext('2d');
+
+      qctx.fillStyle = '#ffffff';
+      qctx.fillRect(0, 0, targetSize, targetSize);
+
+      if (!window.QRCode) {
+        await ensureScriptLoaded('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js');
+      }
+
+      if (window.QRCode && typeof QRCode.create === 'function') {
+        try {
+          const qrData = QRCode.create(nrpText, { errorCorrectionLevel: 'M' });
+          const count = qrData.modules.size;
+          const data = qrData.modules.data;
+          const margin = 1;
+          const cell = targetSize / (count + margin * 2);
+
+          qctx.fillStyle = '#000000';
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (data[r * count + c]) {
+                qctx.fillRect(
+                  Math.floor((c + margin) * cell),
+                  Math.floor((r + margin) * cell),
+                  Math.ceil(cell),
+                  Math.ceil(cell)
+                );
+              }
+            }
+          }
+          return qrCanvas;
+        } catch (_) {
+          // Fallback lokal
+        }
+      }
+
+      const local = buildLocalQrMatrix(nrpText);
+      if (local) {
+        const margin = 1;
+        const cell = targetSize / (local.size + margin * 2);
+        qctx.fillStyle = '#000000';
+        for (let r = 0; r < local.size; r++) {
+          for (let c = 0; c < local.size; c++) {
+            if (local.matrix[r][c]) {
+              qctx.fillRect(
+                Math.floor((c + margin) * cell),
+                Math.floor((r + margin) * cell),
+                Math.ceil(cell),
+                Math.ceil(cell)
+              );
+            }
+          }
+        }
+        return qrCanvas;
+      }
+
+      return null;
+    }
+
+    function drawQrAndNrpOverlay(ctx, canvasWidth, nrp, qrCanvas) {
+      const qrCfg = CARD_TEMPLATE_CONFIG.qr;
+      const nrpCfg = CARD_TEMPLATE_CONFIG.nrp;
+
+      if (qrCanvas) {
+        ctx.fillStyle = "#ffffff";
+        drawRoundedRectPath(ctx, qrCfg.x - 4, qrCfg.y - 4, qrCfg.size + 8, qrCfg.size + 8, 10);
+        ctx.fill();
+        ctx.drawImage(qrCanvas, qrCfg.x, qrCfg.y, qrCfg.size, qrCfg.size);
+      }
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = nrpCfg.color;
+      const nrpLabel = `${nrpCfg.prefix}${nrp}`;
+      fitTextToMaxWidth(ctx, nrpLabel, canvasWidth - 80, "800", "'Plus Jakarta Sans', sans-serif", nrpCfg.size);
+      ctx.fillText(nrpLabel, nrpCfg.x, nrpCfg.y);
+    }
+
+    async function renderCardCanvases() {
+      const frontCanvas = document.getElementById('parking-front-canvas');
+      const backCanvas = document.getElementById('parking-back-canvas');
+      if (!frontCanvas || !backCanvas) return;
+
+      const fctx = frontCanvas.getContext('2d');
+      const W = frontCanvas.width;
+      const H = frontCanvas.height;
+      fctx.clearRect(0, 0, W, H);
+
+      const frontUrl = (CARD_CONFIG.frontCardImageUrl || CARD_FRONT_TEMPLATE_IMAGE_URL || '').trim();
+      const frontImg = frontUrl ? await loadImageElement(frontUrl) : null;
+      const qrCanvas = await createQrCanvasFromNrp(CARD_CONFIG.nrp, CARD_TEMPLATE_CONFIG.qr.size);
+
+      if (frontImg) {
+        fctx.drawImage(frontImg, 0, 0, W, H);
+      } else {
+        const grad = fctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, "#0f5fd4");
+        grad.addColorStop(0.35, "#ffffff");
+        grad.addColorStop(1, "#f1f5f9");
+        fctx.fillStyle = grad;
+        fctx.fillRect(0, 0, W, H);
+      }
+      drawQrAndNrpOverlay(fctx, W, CARD_CONFIG.nrp, qrCanvas);
+
+      const bctx = backCanvas.getContext('2d');
+      bctx.clearRect(0, 0, W, H);
+
+      const backUrl = (CARD_CONFIG.backCardImageUrl || CARD_BACK_TEMPLATE_IMAGE_URL || '').trim();
+      const backImg = backUrl ? await loadImageElement(backUrl) : null;
+
+      if (backImg) {
+        bctx.drawImage(backImg, 0, 0, W, H);
+        return;
+      }
+
+      const bgGrad = bctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#ffffff");
+      bgGrad.addColorStop(1, "#f1f5f9");
+      bctx.fillStyle = bgGrad;
+      bctx.fillRect(0, 0, W, H);
+
+      const headerGrad = bctx.createLinearGradient(0, 0, W, 190);
+      headerGrad.addColorStop(0, "#0f5fd4");
+      headerGrad.addColorStop(1, "#1d75f0");
+      bctx.fillStyle = headerGrad;
+      bctx.fillRect(0, 0, W, 190);
+
+      bctx.textAlign = "center";
+      bctx.fillStyle = "#dbeafe";
+      bctx.font = "700 19px 'Plus Jakarta Sans', sans-serif";
+      bctx.fillText("KETENTUAN & INFORMASI PENGEMBALIAN", W / 2, 74);
+
+      bctx.fillStyle = "#ffffff";
+      bctx.font = "800 28px 'Plus Jakarta Sans', sans-serif";
+      bctx.fillText("PT MUSASHI AUTO PARTS INDONESIA", W / 2, 118);
+
+      const boxX = 56;
+      const boxY = 240;
+      const boxW = W - 112;
+      const boxH = 540;
+      bctx.fillStyle = "#ffffff";
+      drawRoundedRectPath(bctx, boxX, boxY, boxW, boxH, 32);
+      bctx.fill();
+      bctx.strokeStyle = "#e2e8f0";
+      bctx.lineWidth = 2;
+      bctx.stroke();
+
+      bctx.fillStyle = "#0f172a";
+      bctx.font = "800 26px 'Plus Jakarta Sans', sans-serif";
+      bctx.fillText("KARTU PARKIR KENDARAAN RODA DUA", W / 2, boxY + 75);
+
+      bctx.strokeStyle = "#f1f5f9";
+      bctx.lineWidth = 2;
+      bctx.beginPath();
+      bctx.moveTo(boxX + 44, boxY + 115);
+      bctx.lineTo(boxX + boxW - 44, boxY + 115);
+      bctx.stroke();
+
+      const lines = [
+        "1. Kartu ini merupakan identitas resmi",
+        "   parkir motor karyawan di area pabrik.",
+        "2. Pindai kode QR pada sisi depan untuk",
+        "   menghubungi pemilik apabila ditemukan.",
+        "3. Kartu temuan dapat diserahkan ke",
+        "   Pos Security Gerbang Utama atau",
+        "   Pos Parkir Motor."
+      ];
+
+      bctx.textAlign = "left";
+      bctx.fillStyle = "#475569";
+      bctx.font = "500 21px 'Inter', sans-serif";
+      lines.forEach(function (line, idx) {
+        bctx.fillText(line, boxX + 44, boxY + 175 + idx * 44);
+      });
+
+      bctx.textAlign = "center";
+      bctx.fillStyle = "#0f5fd4";
+      bctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+      bctx.fillText(`NRP PEMILIK: ${CARD_CONFIG.nrp}`, W / 2, H - 150);
+
+      bctx.fillStyle = "#94a3b8";
+      bctx.font = "600 18px 'Inter', sans-serif";
+      bctx.fillText("SISI BELAKANG • PT MUSASHI AUTO PARTS INDONESIA", W / 2, H - 70);
+    }
+
+    async function applyOwnerDataToView(data) {
+      CARD_CONFIG.ownerName = (data.fullName || data.ownerName || "").trim();
+      CARD_CONFIG.nrp = normalizeNrp(data.nrp || "");
+      CARD_CONFIG.department = (data.department || "").trim();
+      CARD_CONFIG.whatsappNumber = normalizeWhatsApp(data.whatsapp || data.whatsappNumber || "");
+      CARD_CONFIG.profileImageUrl = (data.profileImageUrl || "").trim();
+      CARD_CONFIG.cardNumber = (data.cardNumber || `MAPI-${CARD_CONFIG.nrp}`).trim();
+      CARD_CONFIG.plateNumber = (data.plateNumber || "").trim();
+      CARD_CONFIG.frontCardImageUrl = (data.frontCardImageUrl || CARD_FRONT_TEMPLATE_IMAGE_URL || "").trim();
+      CARD_CONFIG.backCardImageUrl = (data.backCardImageUrl || CARD_BACK_TEMPLATE_IMAGE_URL || "").trim();
+
+      setSafeText('info-name', CARD_CONFIG.ownerName || "-");
+      setSafeText('info-nrp', `NRP • ${CARD_CONFIG.nrp || "-"}`);
+      const deptSpan = document.querySelector('#info-dept span');
+      if (deptSpan) deptSpan.textContent = CARD_CONFIG.department || "-";
+
+      setSafeText('security-owner-name', CARD_CONFIG.ownerName || "-");
+      setSafeText('security-owner-nrp', `NRP: ${CARD_CONFIG.nrp || "-"}`);
+
+      const fallbackEl = document.getElementById('owner-profile-fallback');
+      if (fallbackEl) {
+        fallbackEl.textContent = CARD_CONFIG.ownerName ? CARD_CONFIG.ownerName.charAt(0).toUpperCase() : "M";
+      }
+
+      const profileImg = document.getElementById('owner-profile-img');
+      if (profileImg) {
+        if (CARD_CONFIG.profileImageUrl) {
+          profileImg.src = CARD_CONFIG.profileImageUrl;
+          profileImg.onload = function () {
+            profileImg.classList.remove('hidden');
+            if (fallbackEl) fallbackEl.classList.add('hidden');
+          };
+          profileImg.onerror = function () {
+            profileImg.classList.add('hidden');
+            if (fallbackEl) fallbackEl.classList.remove('hidden');
+          };
+        } else {
+          profileImg.src = "";
+          profileImg.classList.add('hidden');
+          if (fallbackEl) fallbackEl.classList.remove('hidden');
+        }
+      }
+
+      setCardSide('front');
+      await renderCardCanvases();
+    }
+
+    function showNrpFeedback(message, type) {
+      const box = document.getElementById('nrp-feedback-box');
+      const dot = document.getElementById('nrp-feedback-dot');
+      const text = document.getElementById('nrp-feedback-text');
+      if (!box || !dot || !text) return;
+
+      box.className = "p-3.5 rounded-2xl border text-xs font-semibold flex items-start gap-2.5";
+      if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'dark:bg-emerald-500/10', 'border-emerald-200', 'dark:border-emerald-500/30', 'text-emerald-700', 'dark:text-emerald-300');
+        dot.className = "w-2 h-2 rounded-full mt-1 shrink-0 bg-emerald-500";
+      } else {
+        box.classList.add('bg-rose-50', 'dark:bg-rose-500/10', 'border-rose-200', 'dark:border-rose-500/30', 'text-rose-700', 'dark:text-rose-300');
+        dot.className = "w-2 h-2 rounded-full mt-1 shrink-0 bg-rose-500";
+      }
+
+      text.textContent = message;
+      box.classList.remove('hidden');
+    }
+
+    function hideNrpFeedback() {
+      const box = document.getElementById('nrp-feedback-box');
+      const text = document.getElementById('nrp-feedback-text');
+      if (!box || !text) return;
+      text.textContent = "";
+      box.classList.add('hidden');
+    }
+
+    function openNrpGate() {
+      stopNrpScanner();
+      isHandlingScanHit = false;
+      const changeBtn = document.getElementById('btn-change-nrp');
+      if (changeBtn) changeBtn.classList.add('hidden');
+      ['view-main', 'view-direct', 'view-security'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const gate = document.getElementById('view-nrp-entry');
+      if (gate) gate.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchNrpMode(mode) {
+      const manualBtn = document.getElementById('mode-manual-btn');
+      const scanBtn = document.getElementById('mode-scan-btn');
+      const manualPanel = document.getElementById('nrp-manual-panel');
+      const scanPanel = document.getElementById('nrp-scan-panel');
+
+      const activeClass = "flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-all duration-200 bg-white dark:bg-slate-700 text-brand-600 dark:text-sky-400 shadow-sm";
+      const inactiveClass = "flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200";
+
+      hideNrpFeedback();
+
+      if (mode === 'scan') {
+        if (scanBtn) scanBtn.className = activeClass;
+        if (manualBtn) manualBtn.className = inactiveClass;
+        if (scanPanel) scanPanel.classList.remove('hidden');
+        if (manualPanel) manualPanel.classList.add('hidden');
+        startNrpScanner();
+      } else {
+        stopNrpScanner();
+        if (manualBtn) manualBtn.className = activeClass;
+        if (scanBtn) scanBtn.className = inactiveClass;
+        if (manualPanel) manualPanel.classList.remove('hidden');
+        if (scanPanel) scanPanel.classList.add('hidden');
+      }
+    }
+
+    function setShutterActiveVisual(active) {
+      const beam = document.getElementById('nrp-scan-beam');
+      const innerDisc = document.getElementById('shutter-inner-disc');
+      const glyph = document.getElementById('shutter-center-glyph');
+      const hint = document.getElementById('shutter-hint-text');
+
+      if (beam) {
+        if (active) beam.classList.add('is-active');
+        else beam.classList.remove('is-active');
+      }
+
+      if (innerDisc) {
+        if (active) {
+          innerDisc.classList.remove('bg-brand-600', 'hover:bg-brand-700');
+          innerDisc.classList.add('bg-rose-600', 'scale-90');
+        } else {
+          innerDisc.classList.remove('bg-rose-600', 'scale-90');
+          innerDisc.classList.add('bg-brand-600', 'hover:bg-brand-700');
+        }
+      }
+
+      if (glyph) {
+        if (active) {
+          glyph.classList.remove('rounded-sm', 'w-4', 'h-4');
+          glyph.classList.add('rounded-full', 'w-5', 'h-5');
+        } else {
+          glyph.classList.remove('rounded-full', 'w-5', 'h-5');
+          glyph.classList.add('rounded-sm', 'w-4', 'h-4');
+        }
+      }
+
+      if (hint) {
+        hint.textContent = active
+          ? "Memindai kode QR... tahan tombol shutter"
+          : "Tekan & tahan tombol shutter untuk memindai";
+      }
+    }
+
+    async function acquireCameraStream() {
+      const constraintsList = [
+        { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+        { video: { facingMode: 'environment' }, audio: false },
+        { video: true, audio: false }
+      ];
+
+      let lastErr = null;
+      for (let i = 0; i < constraintsList.length; i++) {
+        try {
+          return await navigator.mediaDevices.getUserMedia(constraintsList[i]);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("Tidak dapat mengakses kamera.");
+    }
+
+    async function startNrpScanner() {
+      hideNrpFeedback();
+      isHandlingScanHit = false;
+      isShutterHolding = false;
+      setShutterActiveVisual(false);
+
+      const video = document.getElementById('nrp-scan-video');
+      const placeholder = document.getElementById('nrp-scan-placeholder');
+      const reticle = document.getElementById('nrp-scan-reticle');
+      const statusEl = document.getElementById('nrp-scan-status');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showNrpFeedback("Browser tidak mendukung akses kamera. Gunakan tab Input Manual.", "error");
+        showToast("Kamera tidak didukung browser", "error");
+        return;
+      }
+
+      if (typeof jsQR !== 'function') {
+        await ensureScriptLoaded('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js');
+      }
+
+      if ('BarcodeDetector' in window) {
+        try {
+          barcodeDetector = new BarcodeDetector({ formats: ['qr_code'] });
+        } catch (_) {
+          barcodeDetector = null;
+        }
+      }
+
+      try {
+        stopNrpScanner();
+        if (statusEl) statusEl.textContent = "Mengaktifkan kamera...";
+        scanStream = await acquireCameraStream();
+
+        if (!video) throw new Error("Elemen video tidak ditemukan.");
+
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+        video.muted = true;
+        video.srcObject = scanStream;
+        video.classList.remove('hidden');
+        if (reticle) reticle.classList.remove('hidden');
+        if (placeholder) placeholder.classList.add('hidden');
+
+        await video.play();
+        isScannerReady = true;
+        if (statusEl) statusEl.textContent = "Kamera aktif. Tahan tombol shutter di kotak biru.";
+      } catch (err) {
+        stopNrpScanner();
+        let reason = "Gagal membuka kamera. Pastikan izin kamera aktif dan gunakan HTTPS atau localhost.";
+        if (err && err.name === 'NotAllowedError') {
+          reason = "Izin kamera ditolak. Izinkan akses kamera pada pengaturan browser lalu coba lagi.";
+        } else if (err && err.name === 'NotFoundError') {
+          reason = "Perangkat kamera tidak ditemukan pada perangkat ini.";
+        } else if (err && err.name === 'NotReadableError') {
+          reason = "Kamera sedang dipakai aplikasi lain. Tutup aplikasi lain lalu coba lagi.";
+        }
+        showNrpFeedback(reason, "error");
+        showToast("Gagal membuka kamera", "error");
+      }
+    }
+
+    function stopNrpScanner() {
+      isScannerReady = false;
+      isShutterHolding = false;
+      setShutterActiveVisual(false);
+
+      if (scanLoopId) {
+        cancelAnimationFrame(scanLoopId);
+        scanLoopId = null;
+      }
+      if (scanStream) {
+        scanStream.getTracks().forEach(function (track) {
+          track.stop();
+        });
+        scanStream = null;
+      }
+      const video = document.getElementById('nrp-scan-video');
+      const reticle = document.getElementById('nrp-scan-reticle');
+      const placeholder = document.getElementById('nrp-scan-placeholder');
+      const statusEl = document.getElementById('nrp-scan-status');
+      if (video) {
+        video.pause();
+        video.srcObject = null;
+        video.classList.add('hidden');
+      }
+      if (reticle) reticle.classList.add('hidden');
+      if (placeholder) placeholder.classList.remove('hidden');
+      if (statusEl) statusEl.textContent = "Mengaktifkan kamera...";
+    }
+
+    async function handleShutterPressStart(event) {
+      if (event) event.preventDefault();
+      if (isHandlingScanHit) return;
+
+      if (!isScannerReady || !scanStream) {
+        await startNrpScanner();
+        if (!isScannerReady) return;
+      }
+
+      isShutterHolding = true;
+      setShutterActiveVisual(true);
+      const statusEl = document.getElementById('nrp-scan-status');
+      if (statusEl) statusEl.textContent = "Memindai kode QR...";
+
+      if (!scanLoopId) {
+        scanFrameLoop();
+      }
+    }
+
+    function handleShutterPressEnd(event) {
+      if (event) event.preventDefault();
+      if (!isShutterHolding) return;
+      isShutterHolding = false;
+      setShutterActiveVisual(false);
+
+      if (scanLoopId) {
+        cancelAnimationFrame(scanLoopId);
+        scanLoopId = null;
+      }
+
+      const statusEl = document.getElementById('nrp-scan-status');
+      if (isScannerReady && !isHandlingScanHit && statusEl) {
+        statusEl.textContent = "Kamera aktif. Tahan tombol shutter untuk memindai.";
+      }
+    }
+
+    function tryDecodeQrFromCanvas(ctx, width, height) {
+      if (typeof jsQR !== 'function') return null;
+
+      const cropSize = Math.floor(Math.min(width, height) * 0.68);
+      if (cropSize >= 100) {
+        const sx = Math.floor((width - cropSize) / 2);
+        const sy = Math.floor((height - cropSize) / 2);
+        const cropData = ctx.getImageData(sx, sy, cropSize, cropSize);
+        const cropHit = jsQR(cropData.data, cropData.width, cropData.height, {
+          inversionAttempts: 'attemptBoth'
+        });
+        if (cropHit && cropHit.data) return cropHit.data;
+      }
+
+      const fullData = ctx.getImageData(0, 0, width, height);
+      const fullHit = jsQR(fullData.data, fullData.width, fullData.height, {
+        inversionAttempts: 'attemptBoth'
+      });
+      return fullHit && fullHit.data ? fullHit.data : null;
+    }
+
+    async function scanFrameLoop() {
+      scanLoopId = null;
+      if (!isScannerReady || !isShutterHolding || isHandlingScanHit) return;
+
+      const video = document.getElementById('nrp-scan-video');
+      if (video && video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0 && video.videoHeight > 0) {
+        try {
+          const maxDim = 960;
+          const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+          const targetW = Math.max(240, Math.floor(video.videoWidth * scale));
+          const targetH = Math.max(180, Math.floor(video.videoHeight * scale));
+
+          if (scanWorkCanvas.width !== targetW || scanWorkCanvas.height !== targetH) {
+            scanWorkCanvas.width = targetW;
+            scanWorkCanvas.height = targetH;
+          }
+
+          const ctx = scanWorkCanvas.getContext('2d', { willReadFrequently: true });
+          if (ctx) {
+            ctx.drawImage(video, 0, 0, targetW, targetH);
+
+            let rawPayload = null;
+            if (barcodeDetector) {
+              try {
+                const barcodes = await barcodeDetector.detect(scanWorkCanvas);
+                if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                  rawPayload = barcodes[0].rawValue;
+                }
+              } catch (_) {
+                // Fallback ke jsQR
+              }
+            }
+
+            if (!rawPayload) {
+              rawPayload = tryDecodeQrFromCanvas(ctx, targetW, targetH);
+            }
+
+            const detectedCode = extractNrpFromQrPayload(rawPayload);
+            if (detectedCode) {
+              isHandlingScanHit = true;
+              stopNrpScanner();
+              const inputEl = document.getElementById('nrp-lookup-input');
+              if (inputEl) inputEl.value = detectedCode;
+              showToast(`QR terbaca: NRP ${detectedCode}`, "success");
+              await lookupOwnerByNrp(detectedCode);
+              return;
+            }
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      scanLoopId = requestAnimationFrame(scanFrameLoop);
+    }
+
+    async function lookupOwnerByNrp(overrideNrp) {
+      hideNrpFeedback();
+      const inputEl = document.getElementById('nrp-lookup-input');
+      const lookupBtn = document.getElementById('btn-lookup-nrp');
+      const lookupLabel = document.getElementById('btn-lookup-label');
+      const rawNrp = overrideNrp !== undefined ? overrideNrp : (inputEl ? inputEl.value : "");
+      const cleanNrp = extractNrpFromQrPayload(rawNrp);
+
+      if (!cleanNrp) {
+        isHandlingScanHit = false;
+        showNrpFeedback("Pemberitahuan: NRP belum diisi. Masukkan atau pindai NRP terlebih dahulu.", "error");
+        showToast("NRP belum diisi", "error");
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      if (!dbRef) initFirebaseDb();
+      if (!dbRef) {
+        isHandlingScanHit = false;
+        showNrpFeedback("Pemberitahuan: Database belum terkonfigurasi.", "error");
+        showToast("Konfigurasi database belum siap", "error");
+        return;
+      }
+
+      if (lookupBtn) lookupBtn.disabled = true;
+      if (lookupLabel) lookupLabel.textContent = "Mengecek NRP...";
+
+      try {
+        const snapshot = await dbRef.child(cleanNrp).get();
+        if (!snapshot.exists() || !snapshot.val()) {
+          isHandlingScanHit = false;
+          showNrpFeedback(`Pemberitahuan: NRP ${cleanNrp} TIDAK TERDAFTAR di dalam sistem.`, "error");
+          showToast(`NRP ${cleanNrp} tidak terdaftar`, "error");
+          return;
+        }
+
+        const record = snapshot.val();
+        showNrpFeedback(`Pemberitahuan: NRP ${cleanNrp} TERDAFTAR atas nama ${record.fullName || record.ownerName || "-"}.`, "success");
+        showToast(`NRP ${cleanNrp} terdaftar`, "success");
+        await applyOwnerDataToView({ ...record, nrp: record.nrp || cleanNrp });
+
+        const gate = document.getElementById('view-nrp-entry');
+        const mainView = document.getElementById('view-main');
+        const changeBtn = document.getElementById('btn-change-nrp');
+
+        if (gate) gate.classList.add('hidden');
+        if (mainView) mainView.classList.remove('hidden');
+        if (changeBtn) changeBtn.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        isHandlingScanHit = false;
+        showNrpFeedback("Pemberitahuan: Gagal memeriksa status NRP karena gangguan koneksi atau izin database.", "error");
+        showToast("Gagal memeriksa NRP", "error");
+      } finally {
+        if (lookupBtn) lookupBtn.disabled = false;
+        if (lookupLabel) lookupLabel.textContent = "Cek & Tampilkan Informasi";
+      }
+    }
+
+    function updateThemeUI(isDark) {
+      const moonIcon = document.getElementById('theme-icon-moon');
+      const sunIcon = document.getElementById('theme-icon-sun');
+      const labelEl = document.getElementById('theme-toggle-label');
+
+      if (isDark) {
+        if (moonIcon) moonIcon.classList.add('hidden');
+        if (sunIcon) sunIcon.classList.remove('hidden');
+        if (labelEl) labelEl.textContent = 'Terang';
+      } else {
+        if (moonIcon) moonIcon.classList.remove('hidden');
+        if (sunIcon) sunIcon.classList.add('hidden');
+        if (labelEl) labelEl.textContent = 'Gelap';
+      }
+    }
+
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      updateThemeUI(isDark);
+    }
+
+    function navigateToView(viewName) {
+      const views = {
+        main: document.getElementById('view-main'),
+        direct: document.getElementById('view-direct'),
+        security: document.getElementById('view-security')
+      };
+
+      Object.keys(views).forEach(function (key) {
+        if (views[key]) {
+          if (key === viewName) {
+            views[key].classList.remove('hidden');
+          } else {
+            views[key].classList.add('hidden');
+          }
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setCardSide(side) {
+      const flipper = document.getElementById('card-flipper');
+      const btnFront = document.getElementById('btn-front');
+      const btnBack = document.getElementById('btn-back');
+
+      const activeBtnClass = "flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-all duration-200 bg-white dark:bg-slate-700 text-brand-600 dark:text-sky-400 shadow-sm";
+      const inactiveBtnClass = "flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200";
+
+      if (side === 'back') {
+        isCardFlipped = true;
+        if (flipper) flipper.classList.add('is-flipped');
+        if (btnBack) btnBack.className = activeBtnClass;
+        if (btnFront) btnFront.className = inactiveBtnClass;
+      } else {
+        isCardFlipped = false;
+        if (flipper) flipper.classList.remove('is-flipped');
+        if (btnFront) btnFront.className = activeBtnClass;
+        if (btnBack) btnBack.className = inactiveBtnClass;
+      }
+    }
+
+    function toggleCardSide() {
+      setCardSide(isCardFlipped ? 'front' : 'back');
+    }
+
+    function handleLocationDropdownChange() {
+      const selectEl = document.getElementById('found-location-select');
+      const customWrapper = document.getElementById('custom-location-wrapper');
+      const customInput = document.getElementById('custom-location-input');
+      if (!selectEl || !customWrapper) return;
+
+      if (selectEl.value === 'Lainnya') {
+        customWrapper.classList.remove('hidden');
+        if (customInput) customInput.focus();
+      } else {
+        customWrapper.classList.add('hidden');
+      }
+    }
+
+    function handleReturnLocationDropdownChange() {
+      const selectEl = document.getElementById('return-location-select');
+      const customWrapper = document.getElementById('custom-return-location-wrapper');
+      const customInput = document.getElementById('custom-return-location-input');
+      if (!selectEl || !customWrapper) return;
+
+      if (selectEl.value === 'Lainnya') {
+        customWrapper.classList.remove('hidden');
+        if (customInput) customInput.focus();
+      } else {
+        customWrapper.classList.add('hidden');
+      }
+    }
+
+    function handleSecLocationDropdownChange() {
+      const selectEl = document.getElementById('sec-found-location-select');
+      const customWrapper = document.getElementById('sec-custom-location-wrapper');
+      const customInput = document.getElementById('sec-custom-location-input');
+      if (!selectEl || !customWrapper) return;
+
+      if (selectEl.value === 'Lainnya') {
+        customWrapper.classList.remove('hidden');
+        if (customInput) customInput.focus();
+      } else {
+        customWrapper.classList.add('hidden');
+      }
+    }
+
+    function selectSecurityPost(postName) {
+      selectedSecurityPost = postName;
+      const btnGate = document.getElementById('sec-post-btn-gate');
+      const btnParking = document.getElementById('sec-post-btn-parking');
+      const checkGate = document.getElementById('sec-post-check-gate');
+      const checkParking = document.getElementById('sec-post-check-parking');
+
+      const activeBtnClass = "text-left p-3.5 rounded-2xl bg-brand-50/80 dark:bg-brand-500/15 border-2 border-brand-500 transition-all active:scale-[0.98] flex flex-col justify-between shadow-xs";
+      const inactiveBtnClass = "text-left p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-brand-400 transition-all active:scale-[0.98] flex flex-col justify-between";
+
+      const activeCheckHTML = '<span class="w-2 h-2 rounded-full bg-white"></span>';
+      const activeCheckClass = "w-4 h-4 rounded-full bg-brand-600 flex items-center justify-center";
+      const inactiveCheckClass = "w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center";
+
+      if (postName === 'Pos Security Gerbang Utama') {
+        if (btnGate) btnGate.className = activeBtnClass;
+        if (btnParking) btnParking.className = inactiveBtnClass;
+        if (checkGate) {
+          checkGate.className = activeCheckClass;
+          checkGate.innerHTML = activeCheckHTML;
+        }
+        if (checkParking) {
+          checkParking.className = inactiveCheckClass;
+          checkParking.innerHTML = "";
+        }
+      } else {
+        if (btnParking) btnParking.className = activeBtnClass;
+        if (btnGate) btnGate.className = inactiveBtnClass;
+        if (checkParking) {
+          checkParking.className = activeCheckClass;
+          checkParking.innerHTML = activeCheckHTML;
+        }
+        if (checkGate) {
+          checkGate.className = inactiveCheckClass;
+          checkGate.innerHTML = "";
+        }
+      }
+    }
+
+    function formatDateIndo(isoDateStr) {
+      if (!isoDateStr) return "";
+      const parts = isoDateStr.split('-');
+      if (parts.length !== 3) return isoDateStr;
+      const months = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      const day = parseInt(parts[2], 10);
+      const monthName = months[parseInt(parts[1], 10) - 1] || parts[1];
+      return `${day} ${monthName} ${parts[0]}`;
+    }
+
+    function validateAndGetDirectFormData() {
+      const foundSelectEl = document.getElementById('found-location-select');
+      const foundCustomInput = document.getElementById('custom-location-input');
+      const returnSelectEl = document.getElementById('return-location-select');
+      const returnCustomInput = document.getElementById('custom-return-location-input');
+      const dateInput = document.getElementById('handoff-date-input');
+      const timeInput = document.getElementById('handoff-time-input');
+
+      let foundLocation = foundSelectEl ? foundSelectEl.value.trim() : "";
+      if (!foundLocation) {
+        showToast("Harap pilih Lokasi Penemuan Kartu terlebih dahulu.", "error");
+        if (foundSelectEl) foundSelectEl.focus();
+        return null;
+      }
+      if (foundLocation === 'Lainnya') {
+        const customVal = foundCustomInput ? foundCustomInput.value.trim() : "";
+        if (!customVal) {
+          showToast("Harap isi detail Lokasi Penemuan Kartu.", "error");
+          if (foundCustomInput) foundCustomInput.focus();
+          return null;
+        }
+        foundLocation = customVal;
+      }
+
+      let returnLocation = returnSelectEl ? returnSelectEl.value.trim() : "";
+      if (!returnLocation) {
+        showToast("Harap pilih Rencana Lokasi Pengembalian terlebih dahulu.", "error");
+        if (returnSelectEl) returnSelectEl.focus();
+        return null;
+      }
+      if (returnLocation === 'Lainnya') {
+        const customReturnVal = returnCustomInput ? returnCustomInput.value.trim() : "";
+        if (!customReturnVal) {
+          showToast("Harap isi detail Rencana Lokasi Pengembalian.", "error");
+          if (returnCustomInput) returnCustomInput.focus();
+          return null;
+        }
+        returnLocation = customReturnVal;
+      }
+
+      const rawDate = dateInput ? dateInput.value.trim() : "";
+      if (!rawDate) {
+        showToast("Harap pilih Tanggal Bertemu terlebih dahulu.", "error");
+        if (dateInput) dateInput.focus();
+        return null;
+      }
+
+      const rawTime = timeInput ? timeInput.value.trim() : "";
+      if (!rawTime) {
+        showToast("Harap isi Jam Bertemu terlebih dahulu.", "error");
+        if (timeInput) timeInput.focus();
+        return null;
+      }
+
+      const handoffTime = `${formatDateIndo(rawDate)}, Pukul ${rawTime} WIB`;
+
+      return {
+        foundLocation,
+        returnLocation,
+        handoffTime
+      };
+    }
+
+    function sendFoundLocationWA() {
+      const formData = validateAndGetDirectFormData();
+      if (!formData) return;
+
+      const cleanWA = normalizeWhatsApp(CARD_CONFIG.whatsappNumber);
+      if (!cleanWA) {
+        showToast("Nomor WhatsApp pemilik belum tersedia.", "error");
+        return;
+      }
+
+      const rawMsg = `Halo ${CARD_CONFIG.ownerName}, saya menemukan Kartu Parkir Motor PT Musashi Auto Parts Indonesia milik Anda (NRP: ${CARD_CONFIG.nrp}).\n\n` +
+        `• Lokasi Penemuan: *${formData.foundLocation}*\n` +
+        `• Rencana Lokasi Pengembalian: *${formData.returnLocation}*\n` +
+        `• Waktu Bertemu: *${formData.handoffTime}*\n\n` +
+        `Apakah Anda bisa bertemu sesuai detail tersebut?`;
+
+      const message = encodeURIComponent(rawMsg);
+      window.open(`https://wa.me/${cleanWA}?text=${message}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function sendSecurityDropoffWA() {
+      if (!selectedSecurityPost) {
+        showToast("Harap pilih Pos Tempat Penitipan terlebih dahulu.", "error");
+        return;
+      }
+
+      const secSelectEl = document.getElementById('sec-found-location-select');
+      const secCustomInput = document.getElementById('sec-custom-location-input');
+      let foundLocation = secSelectEl ? secSelectEl.value.trim() : "";
+
+      if (!foundLocation) {
+        showToast("Harap pilih Lokasi Penemuan Kartu terlebih dahulu.", "error");
+        if (secSelectEl) secSelectEl.focus();
+        return;
+      }
+      if (foundLocation === 'Lainnya') {
+        const customVal = secCustomInput ? secCustomInput.value.trim() : "";
+        if (!customVal) {
+          showToast("Harap isi detail Lokasi Penemuan Kartu.", "error");
+          if (secCustomInput) secCustomInput.focus();
+          return;
+        }
+        foundLocation = customVal;
+      }
+
+      const cleanWA = normalizeWhatsApp(CARD_CONFIG.whatsappNumber);
+      if (!cleanWA) {
+        showToast("Nomor WhatsApp pemilik belum tersedia.", "error");
+        return;
+      }
+
+      const rawMsg = `Halo ${CARD_CONFIG.ownerName}, saya menemukan Kartu Parkir Motor PT Musashi Auto Parts Indonesia milik Anda (NRP: ${CARD_CONFIG.nrp}).\n\n` +
+        `• Lokasi Penemuan: *${foundLocation}*\n` +
+        `• Status Kartu: Sudah saya titipkan di *${selectedSecurityPost}*\n\n` +
+        `Silakan dapat segera diambil di pos tersebut ya.`;
+
+      window.open(`https://wa.me/${cleanWA}?text=${encodeURIComponent(rawMsg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function showToast(message, type) {
+      const toast = document.getElementById('toast-notification');
+      const toastMsg = document.getElementById('toast-message');
+      const toastDot = document.getElementById('toast-dot');
+      if (!toast || !toastMsg) return;
+
+      toastMsg.textContent = message;
+      if (toastDot) {
+        toastDot.className = type === 'error'
+          ? "w-2 h-2 rounded-full bg-rose-400"
+          : "w-2 h-2 rounded-full bg-emerald-400";
+      }
+
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function initPageData() {
+      initFirebaseDb();
+      updateThemeUI(document.documentElement.classList.contains('dark'));
+    }
+
+    window.addEventListener('beforeunload', stopNrpScanner);
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPageData);
+    } else {
+      initPageData();
+    }
+  </script>
+</body>
+</html>
